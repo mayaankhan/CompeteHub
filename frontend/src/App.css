@@ -1,0 +1,13 @@
+/* Temporary styles for the Stage 1 check page */
+.stage1-card {
+  max-width: 640px;
+  margin: 4rem auto;
+  padding: 2rem;
+  background-color: var(--ch-surface);
+  border: 1px solid var(--ch-border);
+  border-radius: var(--ch-radius);
+}
+
+.stage1-card .accent {
+  color: var(--ch-accent);
+}

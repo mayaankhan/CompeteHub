@@ -1,0 +1,93 @@
+/* CompeteHub dark theme tokens (based on the approved design) */
+:root {
+  --ch-bg: #0a0f1a;
+  --ch-surface: #0f1726;
+  --ch-surface-2: #131d30;
+  --ch-border: #1f2b40;
+  --ch-text: #e8eef7;
+  --ch-muted: #8b98ad;
+
+  --ch-accent: #22d3ee;
+  --ch-accent-hover: #67e8f9;
+  --ch-accent-contrast: #04222a;
+
+  --ch-success: #34d399;
+  --ch-warning: #fbbf24;
+  --ch-danger: #f87171;
+
+  --ch-font-heading: "Pixelify Sans", "Courier New", monospace;
+  --ch-font-body: "JetBrains Mono", "Courier New", monospace;
+
+  --ch-radius: 12px;
+}
+
+/* Point Bootstrap's dark theme at our colors */
+[data-bs-theme="dark"] {
+  --bs-body-bg: var(--ch-bg);
+  --bs-body-color: var(--ch-text);
+  --bs-body-font-family: var(--ch-font-body);
+  --bs-border-color: var(--ch-border);
+  --bs-secondary-color: var(--ch-muted);
+  --bs-link-color: var(--ch-accent);
+  --bs-link-hover-color: var(--ch-accent-hover);
+}
+
+body {
+  background-color: var(--ch-bg);
+  color: var(--ch-text);
+  font-family: var(--ch-font-body);
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--ch-font-heading);
+  letter-spacing: 0.02em;
+}
+
+/* Primary button = cyan, like the "Save" button in the design */
+.btn-primary {
+  --bs-btn-bg: var(--ch-accent);
+  --bs-btn-border-color: var(--ch-accent);
+  --bs-btn-color: var(--ch-accent-contrast);
+  --bs-btn-hover-bg: var(--ch-accent-hover);
+  --bs-btn-hover-border-color: var(--ch-accent-hover);
+  --bs-btn-hover-color: var(--ch-accent-contrast);
+  --bs-btn-active-bg: var(--ch-accent-hover);
+  --bs-btn-active-border-color: var(--ch-accent-hover);
+  --bs-btn-active-color: var(--ch-accent-contrast);
+  font-weight: 500;
+}
+
+/* Secondary button = dark outline, like "Details" */
+.btn-outline-secondary {
+  --bs-btn-color: var(--ch-text);
+  --bs-btn-border-color: var(--ch-border);
+  --bs-btn-hover-bg: var(--ch-surface-2);
+  --bs-btn-hover-border-color: var(--ch-border);
+  --bs-btn-hover-color: var(--ch-text);
+}
+
+/* Form fields on dark surfaces */
+.form-control,
+.form-select {
+  background-color: var(--ch-surface);
+  border-color: var(--ch-border);
+  color: var(--ch-text);
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--ch-surface);
+  border-color: var(--ch-accent);
+  color: var(--ch-text);
+  box-shadow: 0 0 0 0.2rem rgba(34, 211, 238, 0.2);
+}
+
+.form-control::placeholder {
+  color: var(--ch-muted);
+}
