@@ -1,0 +1,26 @@
+.ch-auth {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+.ch-auth-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 2rem;
+  background-color: var(--ch-surface);
+  border: 1px solid var(--ch-border);
+  border-radius: var(--ch-radius);
+}
+.ch-auth-brand {
+  margin-bottom: 1.5rem;
+}
+.ch-auth-tagline {
+  max-width: 440px;
+  margin-top: 1.25rem;
+  text-align: center;
+  color: var(--ch-muted);
+  font-size: 0.82rem;
+}

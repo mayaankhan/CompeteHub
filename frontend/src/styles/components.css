@@ -1,0 +1,306 @@
+/* ---------- Brand, cards, buttons ---------- */
+.ch-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--ch-font-heading);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ch-text);
+  text-decoration: none;
+}
+.ch-brand svg {
+  color: var(--ch-accent);
+}
+.ch-brand:hover {
+  color: var(--ch-text);
+}
+
+.ch-card {
+  background-color: var(--ch-surface);
+  border: 1px solid var(--ch-border);
+  border-radius: var(--ch-radius);
+  padding: 1.25rem;
+}
+
+.text-accent {
+  color: var(--ch-accent);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--ch-accent);
+  --bs-btn-border-color: var(--ch-accent);
+  --bs-btn-hover-bg: var(--ch-accent);
+  --bs-btn-hover-border-color: var(--ch-accent);
+  --bs-btn-hover-color: var(--ch-accent-contrast);
+  --bs-btn-active-bg: var(--ch-accent);
+  --bs-btn-active-border-color: var(--ch-accent);
+  --bs-btn-active-color: var(--ch-accent-contrast);
+}
+
+.dropdown-menu {
+  --bs-dropdown-bg: var(--ch-surface);
+  --bs-dropdown-color: var(--ch-text);
+  --bs-dropdown-border-color: var(--ch-border);
+  --bs-dropdown-link-color: var(--ch-text);
+  --bs-dropdown-link-hover-bg: var(--ch-surface-2);
+  --bs-dropdown-link-hover-color: var(--ch-text);
+  --bs-dropdown-header-color: var(--ch-muted);
+  --bs-dropdown-divider-bg: var(--ch-border);
+}
+
+/* ---------- Top bar widgets ---------- */
+.ch-icon-btn {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--ch-surface);
+  border: 1px solid var(--ch-border);
+  border-radius: 10px;
+  color: var(--ch-text);
+}
+.ch-icon-btn:hover {
+  border-color: var(--ch-accent);
+  color: var(--ch-accent);
+}
+
+.ch-notif-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background-color: var(--ch-danger);
+  color: #fff;
+  font-size: 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ch-notif-menu {
+  min-width: 280px;
+}
+.ch-notif-item {
+  padding: 0.6rem 1rem;
+  border-left: 3px solid transparent;
+  font-size: 0.85rem;
+}
+.ch-notif-item.unread {
+  border-left-color: var(--ch-accent);
+  background-color: var(--ch-surface-2);
+}
+
+.ch-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: rgba(34, 211, 238, 0.15);
+  color: var(--ch-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+.ch-profile-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: none;
+  border: 0;
+  color: var(--ch-text);
+  padding: 0.25rem;
+}
+.ch-profile-name {
+  display: block;
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+
+/* ---------- Status badges ---------- */
+.ch-badge {
+  display: inline-block;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.ch-badge.draft {
+  color: #94a3b8;
+  background: rgba(148, 163, 184, 0.15);
+}
+.ch-badge.pending {
+  color: var(--ch-warning);
+  background: rgba(251, 191, 36, 0.15);
+}
+.ch-badge.approved {
+  color: var(--ch-success);
+  background: rgba(52, 211, 153, 0.15);
+}
+.ch-badge.rejected {
+  color: var(--ch-danger);
+  background: rgba(248, 113, 113, 0.15);
+}
+.ch-badge.registered {
+  color: var(--ch-accent);
+  background: rgba(34, 211, 238, 0.15);
+}
+.ch-badge.completed {
+  color: #a78bfa;
+  background: rgba(167, 139, 250, 0.15);
+}
+
+/* ---------- Stat card ---------- */
+.ch-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.ch-stat-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+.ch-stat-icon.accent {
+  color: var(--ch-accent);
+  background: rgba(34, 211, 238, 0.15);
+}
+.ch-stat-icon.success {
+  color: var(--ch-success);
+  background: rgba(52, 211, 153, 0.15);
+}
+.ch-stat-icon.warning {
+  color: var(--ch-warning);
+  background: rgba(251, 191, 36, 0.15);
+}
+.ch-stat-icon.danger {
+  color: var(--ch-danger);
+  background: rgba(248, 113, 113, 0.15);
+}
+.ch-stat-value {
+  font-family: var(--ch-font-heading);
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+.ch-stat-label {
+  color: var(--ch-muted);
+  font-size: 0.82rem;
+}
+
+/* ---------- Competition card ---------- */
+.ch-competition-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.ch-competition-title {
+  font-family: var(--ch-font-body);
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+.ch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  color: var(--ch-muted);
+  background-color: var(--ch-surface-2);
+}
+.ch-chip.accent {
+  color: var(--ch-accent);
+  background: rgba(34, 211, 238, 0.12);
+}
+.ch-prize {
+  color: var(--ch-text);
+  font-size: 0.9rem;
+}
+.ch-prize svg {
+  color: var(--ch-accent);
+}
+.ch-deadline {
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  color: var(--ch-muted);
+  background-color: var(--ch-surface-2);
+}
+.ch-deadline.urgent {
+  color: var(--ch-warning);
+  background: rgba(251, 191, 36, 0.15);
+}
+.ch-deadline.closed {
+  color: var(--ch-danger);
+  background: rgba(248, 113, 113, 0.15);
+}
+.ch-match-bar {
+  height: 6px;
+  border-radius: 3px;
+  background-color: var(--ch-surface-2);
+  overflow: hidden;
+}
+.ch-match-fill {
+  height: 100%;
+  background-color: var(--ch-accent);
+}
+
+/* ---------- Search, filters, forms ---------- */
+.ch-search {
+  position: relative;
+}
+.ch-search .form-control {
+  padding-left: 2.5rem;
+}
+.ch-search-icon {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ch-muted);
+  pointer-events: none;
+}
+.ch-filter-panel .form-label {
+  font-size: 0.8rem;
+  color: var(--ch-muted);
+}
+
+/* ---------- Spinner ---------- */
+.ch-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem;
+  color: var(--ch-muted);
+}
+.ch-spinner .spinner-border {
+  color: var(--ch-accent);
+  width: 1.5rem;
+  height: 1.5rem;
+  border-width: 0.2em;
+}
+.ch-spinner.full-page {
+  min-height: 100vh;
+}
+
+/* ---------- Footer ---------- */
+.ch-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--ch-border);
+  font-size: 0.8rem;
+}

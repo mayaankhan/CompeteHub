@@ -1,0 +1,121 @@
+/* Dashboard frame: fixed sidebar + scrolling main area */
+.ch-app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.ch-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 250px;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1rem;
+  background-color: var(--ch-surface);
+  border-right: 1px solid var(--ch-border);
+  z-index: 1040;
+  transition: transform 0.2s ease;
+}
+.ch-sidebar-brand {
+  margin: 0 0.5rem 1.5rem;
+}
+.ch-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+}
+
+.ch-sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  color: var(--ch-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.ch-sidebar-link:hover {
+  background-color: var(--ch-surface-2);
+  color: var(--ch-text);
+}
+.ch-sidebar-link.active {
+  background-color: rgba(34, 211, 238, 0.12);
+  color: var(--ch-accent);
+}
+
+.ch-sidebar-role {
+  padding: 0.75rem;
+  border-top: 1px solid var(--ch-border);
+  color: var(--ch-muted);
+  font-size: 0.78rem;
+}
+
+.ch-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: 250px;
+  display: flex;
+  flex-direction: column;
+}
+
+.ch-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  background-color: var(--ch-bg);
+  border-bottom: 1px solid var(--ch-border);
+}
+
+.ch-content {
+  flex: 1;
+  padding: 1.5rem;
+}
+
+.ch-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  z-index: 1030;
+}
+
+/* Tablet and mobile: sidebar slides in over the page */
+@media (max-width: 991.98px) {
+  .ch-sidebar {
+    transform: translateX(-100%);
+  }
+  .ch-sidebar.open {
+    transform: translateX(0);
+  }
+  .ch-main {
+    margin-left: 0;
+  }
+  .ch-content {
+    padding: 1rem;
+  }
+  .ch-topbar {
+    padding: 0 1rem;
+  }
+}
+@media (min-width: 992px) {
+  .ch-backdrop {
+    display: none;
+  }
+}
+
+/* Page header used inside dashboard pages */
+.ch-page-header {
+  margin-bottom: 1.5rem;
+}
+.ch-page-header h1 {
+  font-size: 1.6rem;
+  margin-bottom: 0.25rem;
+}

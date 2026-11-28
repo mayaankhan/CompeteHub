@@ -5,6 +5,9 @@ import { BrowserRouter } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import "./styles/global.css";
+import "./styles/components.css";
+import "./styles/dashboard.css";
+import "./styles/auth.css";
 import "./App.css";
 
 import App from "./App.jsx";
