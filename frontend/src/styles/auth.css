@@ -24,3 +24,63 @@
   color: var(--ch-muted);
   font-size: 0.82rem;
 }
+/* Register: interest / skill chips */
+.ch-chip-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.ch-pick {
+  padding: 0.3rem 0.75rem;
+  background-color: var(--ch-surface-2);
+  border: 1px solid var(--ch-border);
+  border-radius: 999px;
+  color: var(--ch-muted);
+  font-size: 0.78rem;
+}
+.ch-pick:hover {
+  border-color: var(--ch-accent);
+  color: var(--ch-text);
+}
+.ch-pick.selected {
+  background-color: rgba(34, 211, 238, 0.15);
+  border-color: var(--ch-accent);
+  color: var(--ch-accent);
+}
+.ch-field-error {
+  margin-top: 0.4rem;
+  color: var(--ch-danger);
+  font-size: 0.875em;
+}
+
+/* Login: demo accounts hint */
+.ch-demo-box {
+  padding: 0.75rem 1rem;
+  background-color: var(--ch-surface-2);
+  border: 1px dashed var(--ch-border);
+  border-radius: 10px;
+  color: var(--ch-muted);
+  font-size: 0.75rem;
+}
+.ch-demo-box strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--ch-text);
+}
+
+/* Alerts on dark surfaces */
+.alert-danger {
+  background-color: rgba(248, 113, 113, 0.12);
+  border-color: var(--ch-danger);
+  color: var(--ch-danger);
+}
+.alert-success {
+  background-color: rgba(52, 211, 153, 0.12);
+  border-color: var(--ch-success);
+  color: var(--ch-success);
+}
+
+/* Wider card for the register form */
+.ch-auth-card.wide {
+  max-width: 520px;
+}

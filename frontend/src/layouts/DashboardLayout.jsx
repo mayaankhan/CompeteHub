@@ -1,20 +1,20 @@
 import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
 import Footer from "../components/Footer";
+import useAuth from "../hooks/useAuth";
 import { mockNotifications } from "../mock/notifications";
-
-// TEMPORARY: Stage 3 replaces this with the real logged-in user from AuthContext
-const demoUsers = {
-  student: { name: "Demo Student", role: "student" },
-  organizer: { name: "Demo Organizer", role: "organizer" },
-  admin: { name: "Demo Admin", role: "admin" },
-};
 
 export default function DashboardLayout({ role }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const user = demoUsers[role];
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login", { replace: true });
+  };
 
   return (
     <div className="ch-app">
@@ -29,7 +29,7 @@ export default function DashboardLayout({ role }) {
           user={user}
           notifications={mockNotifications}
           onMenuClick={() => setSidebarOpen(true)}
-          onLogout={() => console.log("Logout - connected in Stage 3")}
+          onLogout={handleLogout}
         />
         <main className="ch-content">
           <Outlet />

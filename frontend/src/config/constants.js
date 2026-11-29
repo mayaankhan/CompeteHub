@@ -24,3 +24,37 @@ export const SORT_OPTIONS = [
   { value: "newest", label: "Newest first" },
   { value: "name", label: "Name (A-Z)" },
 ];
+export const INTERESTS = [
+  "Artificial Intelligence",
+  "Web Development",
+  "Mobile Development",
+  "Data Science",
+  "Cybersecurity",
+  "Cloud Computing",
+  "Game Development",
+  "Design",
+  "Robotics",
+  "Business",
+  "Entrepreneurship",
+];
+
+export const SKILLS = [
+  "JavaScript",
+  "React",
+  "Node.js",
+  "Python",
+  "Java",
+  "C++",
+  "SQL",
+  "Figma",
+  "Machine Learning",
+  "AWS",
+  "Public Speaking",
+  "Project Management",
+];
+
+export const ROLE_HOME = {
+  student: "/student/dashboard",
+  organizer: "/organizer/dashboard",
+  admin: "/admin/dashboard",
+};
