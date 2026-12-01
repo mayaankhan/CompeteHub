@@ -1,4 +1,5 @@
 import { mockUsers } from "../mock/users";
+import { logPlatformActivity } from "../utils/storage";
 // import api from "./api"; // used in Stage 7 when the real backend is ready
 
 const USERS_KEY = "ch_users";
@@ -43,6 +44,7 @@ export async function register(formData) {
   const newUser = { id: `u${Date.now()}`, ...formData };
   delete newUser.confirmPassword;
   saveUsers([...users, newUser]);
+  logPlatformActivity(`New ${newUser.role} registered: ${newUser.name}`);
   return { token: `mock-token-${newUser.id}`, user: toSafeUser(newUser) };
 }
 

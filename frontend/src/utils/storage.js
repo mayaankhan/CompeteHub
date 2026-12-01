@@ -32,3 +32,20 @@ export function logActivity(text) {
   const entry = { id: `a${Date.now()}`, text, time: new Date().toISOString() };
   writeJSON(key, [entry, ...list].slice(0, 20));
 }
+
+// ---------- Platform-wide activity log (shown on the admin dashboard) ----------
+const PLATFORM_KEY = "ch_platform_activity";
+
+export function logPlatformActivity(text) {
+  const list = readJSON(PLATFORM_KEY, []);
+  const entry = {
+    id: `p${Date.now()}${Math.random().toString(36).slice(2, 6)}`,
+    text,
+    time: new Date().toISOString(),
+  };
+  writeJSON(PLATFORM_KEY, [entry, ...list].slice(0, 30));
+}
+
+export function getPlatformActivity() {
+  return readJSON(PLATFORM_KEY, []);
+}

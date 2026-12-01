@@ -5,10 +5,6 @@ import StudentLayout from "./layouts/StudentLayout.jsx";
 import OrganizerLayout from "./layouts/OrganizerLayout.jsx";
 import AdminLayout from "./layouts/AdminLayout.jsx";
 
-import OrganizerDashboard from "./pages/organizer/OrganizerDashboard.jsx";
-import SubmitCompetition from "./pages/organizer/SubmitCompetition.jsx";
-import MySubmissions from "./pages/organizer/MySubmissions.jsx";
-
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import PublicOnlyRoute from "./components/PublicOnlyRoute.jsx";
 
@@ -17,7 +13,23 @@ import Register from "./pages/auth/Register.jsx";
 import ForgotPassword from "./pages/auth/ForgotPassword.jsx";
 import ResetPassword from "./pages/auth/ResetPassword.jsx";
 import NotFound from "./pages/NotFound.jsx";
-import ComingSoon from "./pages/ComingSoon.jsx";
+
+import StudentDashboard from "./pages/student/StudentDashboard.jsx";
+import BrowseCompetitions from "./pages/student/BrowseCompetitions.jsx";
+import CompetitionDetails from "./pages/student/CompetitionDetails.jsx";
+import Recommended from "./pages/student/Recommended.jsx";
+import SavedCompetitions from "./pages/student/SavedCompetitions.jsx";
+import MyRegistrations from "./pages/student/MyRegistrations.jsx";
+import Achievements from "./pages/student/Achievements.jsx";
+
+import OrganizerDashboard from "./pages/organizer/OrganizerDashboard.jsx";
+import SubmitCompetition from "./pages/organizer/SubmitCompetition.jsx";
+import MySubmissions from "./pages/organizer/MySubmissions.jsx";
+
+import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
+import ManageCompetitions from "./pages/admin/ManageCompetitions.jsx";
+import ReviewSubmissions from "./pages/admin/ReviewSubmissions.jsx";
+import AdminEditCompetition from "./pages/admin/AdminEditCompetition.jsx";
 
 function App() {
   return (
@@ -67,18 +79,13 @@ function App() {
       <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="competitions" element={<ManageCompetitions />} />
           <Route
-            path="dashboard"
-            element={<ComingSoon title="Admin Dashboard" />}
+            path="competitions/:id/edit"
+            element={<AdminEditCompetition />}
           />
-          <Route
-            path="competitions"
-            element={<ComingSoon title="Manage Competitions" />}
-          />
-          <Route
-            path="review"
-            element={<ComingSoon title="Review Submissions" />}
-          />
+          <Route path="review" element={<ReviewSubmissions />} />
         </Route>
       </Route>
 
@@ -88,11 +95,3 @@ function App() {
 }
 
 export default App;
-
-import StudentDashboard from "./pages/student/StudentDashboard.jsx";
-import BrowseCompetitions from "./pages/student/BrowseCompetitions.jsx";
-import CompetitionDetails from "./pages/student/CompetitionDetails.jsx";
-import Recommended from "./pages/student/Recommended.jsx";
-import SavedCompetitions from "./pages/student/SavedCompetitions.jsx";
-import MyRegistrations from "./pages/student/MyRegistrations.jsx";
-import Achievements from "./pages/student/Achievements.jsx";

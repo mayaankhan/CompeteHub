@@ -10,13 +10,7 @@ import {
 } from "../utils/validators";
 import { addDays } from "../utils/dateUtils";
 
-export default function CompetitionForm({
-  initial,
-  onSubmit,
-  saving,
-  submitLabel,
-  cancelTo,
-}) {
+export default function CompetitionForm({ initial, onSubmit, saving, submitLabel, cancelTo, allowPastDeadline = false }) {
   const today = addDays(0);
 
   const [form, setForm] = useState({
@@ -73,8 +67,7 @@ export default function CompetitionForm({
       result.description = "Keep the description under 1000 characters.";
 
     if (!form.deadline) result.deadline = "Registration deadline is required.";
-    else if (form.deadline < today)
-      result.deadline = "The deadline can't be in the past.";
+    else if (!allowPastDeadline && form.deadline < today) result.deadline = "The deadline can't be in the past.";
 
     if (!form.startDate) result.startDate = "Start date is required.";
 
@@ -172,7 +165,7 @@ export default function CompetitionForm({
               label="Registration deadline"
               name="deadline"
               type="date"
-              min={today}
+              min={allowPastDeadline ? undefined : today}
               value={form.deadline}
               onChange={handleChange}
               error={errors.deadline}

@@ -1,3 +1,4 @@
+
 // Future endpoints (Stage 7):
 //   GET    /organizer/stats
 //   GET    /organizer/competitions
@@ -11,7 +12,7 @@ import {
   patchCompetition,
   removeCompetition,
 } from "../mock/competitionStore";
-import { getCurrentUser, wait } from "../utils/storage";
+import { getCurrentUser, wait, logPlatformActivity } from "../utils/storage";
 // import api from "./api";
 
 function requireUser() {
@@ -20,8 +21,7 @@ function requireUser() {
   return user;
 }
 
-const mine = (user) =>
-  getAllCompetitions().filter((c) => c.organizerId === user.id);
+const mine = (user) => getAllCompetitions().filter((c) => c.organizerId === user.id);
 
 function findMine(id, user) {
   const item = mine(user).find((c) => c.id === id);
@@ -32,7 +32,7 @@ function findMine(id, user) {
 const sortNewest = (list) =>
   [...list].sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
 
-function cleanData(data) {
+export function cleanData(data) {
   const online = data.mode === "Online";
   return {
     title: data.title.trim(),
@@ -75,37 +75,39 @@ export async function submitCompetition(data) {
     submittedAt: new Date().toISOString(),
   };
   addCompetition(competition);
+  logPlatformActivity(`${user.name} submitted "${competition.title}"`);
   return competition;
 }
 
 export async function updateSubmission(id, data) {
   await wait(500);
-  const existing = findMine(id, requireUser());
+  const user = requireUser();
+  const existing = findMine(id, user);
   if (existing.status === "approved") {
-    throw new Error(
-      "Approved competitions can't be edited here. Please contact an admin.",
-    );
+    throw new Error("Approved competitions can't be edited here. Please contact an admin.");
   }
   const patch = {
     ...cleanData(data),
     status: "pending", // an edited or resubmitted competition is reviewed again
     rejectionReason: null,
   };
-  if (existing.status === "rejected")
-    patch.submittedAt = new Date().toISOString();
+  if (existing.status === "rejected") patch.submittedAt = new Date().toISOString();
   patchCompetition(id, patch);
+  logPlatformActivity(
+    `${user.name} ${existing.status === "rejected" ? "resubmitted" : "updated"} "${patch.title}"`
+  );
   return { ...existing, ...patch };
 }
 
 export async function deleteSubmission(id) {
   await wait(300);
-  const existing = findMine(id, requireUser());
+  const user = requireUser();
+  const existing = findMine(id, user);
   if (existing.status === "approved") {
-    throw new Error(
-      "Approved competitions can't be withdrawn here. Please contact an admin.",
-    );
+    throw new Error("Approved competitions can't be withdrawn here. Please contact an admin.");
   }
   removeCompetition(id);
+  logPlatformActivity(`${user.name} withdrew "${existing.title}"`);
 }
 
 export async function getOrganizerSummary() {
