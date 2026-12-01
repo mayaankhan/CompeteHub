@@ -305,3 +305,219 @@
   border-top: 1px solid var(--ch-border);
   font-size: 0.8rem;
 }
+
+/* ---------- Page states ---------- */
+.ch-empty {
+  text-align: center;
+  padding: 3rem 1rem;
+  background-color: var(--ch-surface);
+  border: 1px dashed var(--ch-border);
+  border-radius: var(--ch-radius);
+}
+.ch-empty-icon {
+  font-size: 2rem;
+  color: var(--ch-accent);
+  margin-bottom: 0.75rem;
+}
+.ch-empty h2 {
+  font-size: 1.1rem;
+}
+
+/* ---------- Modal ---------- */
+.ch-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: rgba(0, 0, 0, 0.7);
+}
+.ch-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100vh - 2rem);
+  display: flex;
+  flex-direction: column;
+  background-color: var(--ch-surface);
+  border: 1px solid var(--ch-border);
+  border-radius: var(--ch-radius);
+}
+.ch-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--ch-border);
+}
+.ch-modal-body {
+  padding: 1.25rem;
+  overflow-y: auto;
+}
+
+/* ---------- Details page ---------- */
+.ch-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+  color: var(--ch-muted);
+  text-decoration: none;
+}
+.ch-back-link:hover {
+  color: var(--ch-accent);
+}
+.ch-section-title {
+  font-size: 1rem;
+  margin-bottom: 0.75rem;
+}
+.ch-tag {
+  display: inline-block;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background-color: var(--ch-surface-2);
+  border: 1px solid var(--ch-border);
+  font-size: 0.78rem;
+}
+.ch-detail-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.ch-detail-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--ch-border);
+  font-size: 0.85rem;
+}
+.ch-detail-list li:last-child {
+  border-bottom: 0;
+}
+.ch-detail-list li > span:first-child {
+  color: var(--ch-muted);
+}
+.ch-detail-list li > span:last-child {
+  text-align: right;
+}
+.btn.disabled {
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+/* ---------- Lists, tabs, reminders ---------- */
+.ch-list-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background-color: var(--ch-surface);
+  border: 1px solid var(--ch-border);
+  border-radius: var(--ch-radius);
+}
+.ch-list-item + .ch-list-item {
+  margin-top: 0.75rem;
+}
+.ch-list-title {
+  color: var(--ch-text);
+  font-weight: 500;
+  text-decoration: none;
+}
+.ch-list-title:hover {
+  color: var(--ch-accent);
+}
+
+.ch-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--ch-border);
+}
+.ch-tab {
+  padding: 0.6rem 1rem;
+  margin-bottom: -1px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--ch-muted);
+}
+.ch-tab:hover {
+  color: var(--ch-text);
+}
+.ch-tab.active {
+  color: var(--ch-accent);
+  border-bottom-color: var(--ch-accent);
+}
+
+.ch-reminder {
+  border-left: 3px solid var(--ch-warning);
+}
+
+.ch-activity {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.ch-activity li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--ch-border);
+  font-size: 0.85rem;
+}
+.ch-activity li:last-child {
+  border-bottom: 0;
+}
+
+/* ---------- Achievements ---------- */
+.ch-achievement {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+}
+.ch-cert-thumb {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--ch-border);
+}
+.ch-cert-file {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem;
+  background-color: var(--ch-surface-2);
+  border-radius: 8px;
+  font-size: 0.82rem;
+  word-break: break-all;
+}
+.ch-cert-file svg {
+  color: var(--ch-danger);
+  flex-shrink: 0;
+}
+.ch-upload {
+  display: block;
+  padding: 1.25rem;
+  text-align: center;
+  border: 1px dashed var(--ch-border);
+  border-radius: 10px;
+  color: var(--ch-muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.ch-upload:hover {
+  border-color: var(--ch-accent);
+  color: var(--ch-text);
+}
+.ch-upload input {
+  display: none;
+}

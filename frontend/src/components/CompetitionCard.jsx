@@ -6,6 +6,7 @@ export default function CompetitionCard({
   competition,
   isSaved = false,
   onToggleSave,
+  removeLabel,
 }) {
   const {
     id,
@@ -70,7 +71,7 @@ export default function CompetitionCard({
           className={`btn flex-fill ${isSaved ? "btn-outline-primary" : "btn-primary"}`}
           onClick={() => onToggleSave && onToggleSave(id)}
         >
-          {isSaved ? "Saved" : "Save"}
+          {isSaved ? removeLabel || "Saved" : "Save"}
         </button>
         <Link
           to={`/student/competitions/${id}`}

@@ -1,0 +1,161 @@
+import { Link } from "react-router-dom";
+import {
+  FaTrophy,
+  FaBookmark,
+  FaClipboardList,
+  FaCheckCircle,
+} from "react-icons/fa";
+import PageHeader from "../../components/PageHeader";
+import StatCard from "../../components/StatCard";
+import CompetitionCard from "../../components/CompetitionCard";
+import LoadingSpinner from "../../components/LoadingSpinner";
+import ErrorAlert from "../../components/ErrorAlert";
+import useAuth from "../../hooks/useAuth";
+import useAsyncData from "../../hooks/useAsyncData";
+import useSavedIds from "../../hooks/useSavedIds";
+import { getDashboardSummary } from "../../services/registrationService";
+import { getRecommendedCompetitions } from "../../services/competitionService";
+import { getDeadlineInfo, timeAgo } from "../../utils/dateUtils";
+
+export default function StudentDashboard() {
+  const { user } = useAuth();
+  const summary = useAsyncData(getDashboardSummary, []);
+  const recommended = useAsyncData(getRecommendedCompetitions, []);
+  const { savedIds, toggleSave } = useSavedIds();
+
+  if (summary.error)
+    return <ErrorAlert message={summary.error} onRetry={summary.reload} />;
+  if (!summary.data)
+    return <LoadingSpinner label="Loading your dashboard..." />;
+
+  const s = summary.data;
+  const preview = (recommended.data || []).slice(0, 3);
+
+  const handleToggle = async (id) => {
+    await toggleSave(id);
+    summary.reload(); // keep the Saved count up to date
+  };
+
+  return (
+    <>
+      <PageHeader
+        title={`Welcome back, ${user.name.split(" ")[0]}`}
+        subtitle="Here is what's happening with your competitions."
+      />
+
+      <div className="row g-3 mb-4">
+        <div className="col-12 col-sm-6 col-xl-3">
+          <StatCard
+            icon={FaTrophy}
+            label="Open competitions"
+            value={s.availableCount}
+          />
+        </div>
+        <div className="col-12 col-sm-6 col-xl-3">
+          <StatCard
+            icon={FaBookmark}
+            label="Saved"
+            value={s.savedCount}
+            variant="success"
+          />
+        </div>
+        <div className="col-12 col-sm-6 col-xl-3">
+          <StatCard
+            icon={FaClipboardList}
+            label="Registered"
+            value={s.registeredCount}
+            variant="warning"
+          />
+        </div>
+        <div className="col-12 col-sm-6 col-xl-3">
+          <StatCard
+            icon={FaCheckCircle}
+            label="Completed"
+            value={s.completedCount}
+            variant="danger"
+          />
+        </div>
+      </div>
+
+      <div className="row g-3 mb-4">
+        <div className="col-12 col-lg-7">
+          <div className="ch-card h-100">
+            <h2 className="ch-section-title">Upcoming deadlines</h2>
+            {s.upcomingDeadlines.length === 0 ? (
+              <p className="text-secondary mb-0">
+                No saved competitions are closing in the next 14 days.
+              </p>
+            ) : (
+              <ul className="ch-activity">
+                {s.upcomingDeadlines.map((c) => {
+                  const info = getDeadlineInfo(c.deadline);
+                  return (
+                    <li key={c.id}>
+                      <Link to={`/student/competitions/${c.id}`}>
+                        {c.title}
+                      </Link>
+                      <span
+                        className={`ch-deadline ${info.urgent ? "urgent" : ""}`}
+                      >
+                        {info.text}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </div>
+
+        <div className="col-12 col-lg-5">
+          <div className="ch-card h-100">
+            <h2 className="ch-section-title">Recent activity</h2>
+            {s.recentActivity.length === 0 ? (
+              <p className="text-secondary mb-0">
+                Nothing yet. Save or register for a competition to see it here.
+              </p>
+            ) : (
+              <ul className="ch-activity">
+                {s.recentActivity.map((a) => (
+                  <li key={a.id}>
+                    <span>{a.text}</span>
+                    <small className="text-secondary text-nowrap">
+                      {timeAgo(a.time)}
+                    </small>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="d-flex justify-content-between align-items-center mb-3">
+        <h2 className="ch-section-title mb-0">Recommended for you</h2>
+        <Link to="/student/recommended" className="small">
+          See all
+        </Link>
+      </div>
+
+      {recommended.loading && !recommended.data ? (
+        <LoadingSpinner label="Finding matches..." />
+      ) : preview.length === 0 ? (
+        <p className="text-secondary">
+          No matches yet. Add interests and skills to your profile.
+        </p>
+      ) : (
+        <div className="row g-3">
+          {preview.map((c) => (
+            <div key={c.id} className="col-12 col-md-6 col-xl-4">
+              <CompetitionCard
+                competition={c}
+                isSaved={savedIds.includes(c.id)}
+                onToggleSave={handleToggle}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}

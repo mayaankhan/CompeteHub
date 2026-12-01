@@ -38,34 +38,13 @@ function App() {
       <Route element={<ProtectedRoute allowedRoles={["student"]} />}>
         <Route path="/student" element={<StudentLayout />}>
           <Route index element={<Navigate to="dashboard" replace />} />
-          <Route
-            path="dashboard"
-            element={<ComingSoon title="Student Dashboard" />}
-          />
-          <Route
-            path="browse"
-            element={<ComingSoon title="Browse Competitions" />}
-          />
-          <Route
-            path="recommended"
-            element={<ComingSoon title="Recommended Competitions" />}
-          />
-          <Route
-            path="saved"
-            element={<ComingSoon title="Saved Competitions" />}
-          />
-          <Route
-            path="registrations"
-            element={<ComingSoon title="My Registrations" />}
-          />
-          <Route
-            path="achievements"
-            element={<ComingSoon title="My Portfolio" />}
-          />
-          <Route
-            path="competitions/:id"
-            element={<ComingSoon title="Competition Details" />}
-          />
+          <Route path="dashboard" element={<StudentDashboard />} />
+          <Route path="browse" element={<BrowseCompetitions />} />
+          <Route path="competitions/:id" element={<CompetitionDetails />} />
+          <Route path="recommended" element={<Recommended />} />
+          <Route path="saved" element={<SavedCompetitions />} />
+          <Route path="registrations" element={<MyRegistrations />} />
+          <Route path="achievements" element={<Achievements />} />
         </Route>
       </Route>
 
@@ -113,3 +92,11 @@ function App() {
 }
 
 export default App;
+
+import StudentDashboard from "./pages/student/StudentDashboard.jsx";
+import BrowseCompetitions from "./pages/student/BrowseCompetitions.jsx";
+import CompetitionDetails from "./pages/student/CompetitionDetails.jsx";
+import Recommended from "./pages/student/Recommended.jsx";
+import SavedCompetitions from "./pages/student/SavedCompetitions.jsx";
+import MyRegistrations from "./pages/student/MyRegistrations.jsx";
+import Achievements from "./pages/student/Achievements.jsx";

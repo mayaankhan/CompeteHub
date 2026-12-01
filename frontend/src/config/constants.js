@@ -58,3 +58,5 @@ export const ROLE_HOME = {
   organizer: "/organizer/dashboard",
   admin: "/admin/dashboard",
 };
+export const MAX_CERT_MB = 1;
+export const CERT_TYPES = ["application/pdf", "image/png", "image/jpeg"];
