@@ -521,3 +521,25 @@
 .ch-upload input {
   display: none;
 }
+
+/* ---------- Organizer: forms and submissions ---------- */
+.ch-form-wide {
+  max-width: 880px;
+}
+.ch-hint {
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  color: var(--ch-muted);
+}
+.ch-list-main {
+  flex: 1;
+  min-width: 220px;
+}
+.ch-rejection {
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--ch-danger);
+  background-color: rgba(248, 113, 113, 0.1);
+  border-radius: 6px;
+  font-size: 0.82rem;
+}

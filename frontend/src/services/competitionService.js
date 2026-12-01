@@ -2,13 +2,14 @@
 //   GET /competitions?status=approved
 //   GET /competitions/:id
 //   GET /recommendations
-import { mockCompetitions } from "../mock/competitions";
+import { getAllCompetitions } from "../mock/competitionStore";
 import { getCurrentUser, wait } from "../utils/storage";
 import { getDaysLeft } from "../utils/dateUtils";
 // import api from "./api";
 
 // Students only ever see approved competitions
-const approved = () => mockCompetitions.filter((c) => c.status === "approved");
+const approved = () =>
+  getAllCompetitions().filter((c) => c.status === "approved");
 
 export async function getApprovedCompetitions() {
   await wait();

@@ -24,3 +24,24 @@ export function validateRequired(value, label) {
   if (!value || !value.trim()) return `${label} is required.`;
   return "";
 }
+
+export function validateMinLength(value, min, label) {
+  const text = (value || "").trim();
+  if (!text) return `${label} is required.`;
+  if (text.length < min) return `${label} must be at least ${min} characters.`;
+  return "";
+}
+
+// Only http(s) links are accepted. This blocks things like "javascript:..."
+// links, which would be unsafe when shown as a clickable link to students.
+export function validateUrl(value) {
+  if (!value || !value.trim()) return "Registration link is required.";
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== "http:" && url.protocol !== "https:")
+      throw new Error("bad protocol");
+    return "";
+  } catch {
+    return "Enter a full link starting with https://";
+  }
+}

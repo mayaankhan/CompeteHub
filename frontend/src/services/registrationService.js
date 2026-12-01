@@ -3,7 +3,7 @@
 //   GET/POST/PATCH/DELETE /students/me/registrations
 //   GET /students/me/reminders
 //   GET /students/me/dashboard
-import { mockCompetitions } from "../mock/competitions";
+import { getAllCompetitions } from "../mock/competitionStore";
 import {
   readJSON,
   writeJSON,
@@ -15,7 +15,7 @@ import { getDaysLeft } from "../utils/dateUtils";
 // import api from "./api";
 
 const approvedList = () =>
-  mockCompetitions.filter((c) => c.status === "approved");
+  getAllCompetitions().filter((c) => c.status === "approved");
 const findCompetition = (id) => approvedList().find((c) => c.id === id);
 
 const readSaved = () => readJSON(userKey("saved"), []);

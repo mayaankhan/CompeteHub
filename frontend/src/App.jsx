@@ -5,6 +5,10 @@ import StudentLayout from "./layouts/StudentLayout.jsx";
 import OrganizerLayout from "./layouts/OrganizerLayout.jsx";
 import AdminLayout from "./layouts/AdminLayout.jsx";
 
+import OrganizerDashboard from "./pages/organizer/OrganizerDashboard.jsx";
+import SubmitCompetition from "./pages/organizer/SubmitCompetition.jsx";
+import MySubmissions from "./pages/organizer/MySubmissions.jsx";
+
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import PublicOnlyRoute from "./components/PublicOnlyRoute.jsx";
 
@@ -52,18 +56,10 @@ function App() {
       <Route element={<ProtectedRoute allowedRoles={["organizer"]} />}>
         <Route path="/organizer" element={<OrganizerLayout />}>
           <Route index element={<Navigate to="dashboard" replace />} />
-          <Route
-            path="dashboard"
-            element={<ComingSoon title="Organizer Dashboard" />}
-          />
-          <Route
-            path="submit"
-            element={<ComingSoon title="Submit Competition" />}
-          />
-          <Route
-            path="submissions"
-            element={<ComingSoon title="My Submissions" />}
-          />
+          <Route path="dashboard" element={<OrganizerDashboard />} />
+          <Route path="submit" element={<SubmitCompetition />} />
+          <Route path="submissions" element={<MySubmissions />} />
+          <Route path="submissions/:id/edit" element={<SubmitCompetition />} />
         </Route>
       </Route>
 
