@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { AuthContext } from "./authContext";
+import { AuthContext } from "./authContextValue";
 import * as authService from "../services/authService";
 
 const USER_KEY = "ch_user";

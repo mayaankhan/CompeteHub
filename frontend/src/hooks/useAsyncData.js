@@ -6,9 +6,13 @@ export default function useAsyncData(fetcher, deps = []) {
 
   useEffect(() => {
     let cancelled = false;
-    setState((s) => ({ ...s, loading: true, error: "" }));
-
-    fetcher()
+    Promise.resolve()
+      .then(() => {
+        if (!cancelled) {
+          setState((s) => ({ ...s, loading: true, error: "" }));
+        }
+        return fetcher();
+      })
       .then((data) => {
         if (!cancelled) setState({ data, loading: false, error: "" });
       })

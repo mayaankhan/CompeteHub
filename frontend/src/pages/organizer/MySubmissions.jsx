@@ -44,7 +44,7 @@ export default function MySubmissions() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const all = data || [];
+  const all = useMemo(() => data || [], [data]);
   const count = (status) => all.filter((c) => c.status === status).length;
 
   const visible = useMemo(() => {

@@ -15,6 +15,7 @@ function saveUsers(users) {
 }
 
 // Remove the password before handing a user to the rest of the app
+// eslint-disable-next-line no-unused-vars
 function toSafeUser({ password, ...user }) {
   return user;
 }
@@ -48,6 +49,7 @@ export async function register(formData) {
   return { token: `mock-token-${newUser.id}`, user: toSafeUser(newUser) };
 }
 
+// eslint-disable-next-line no-unused-vars
 export async function forgotPassword(email) {
   // Real version (Stage 7): await api.post("/auth/forgot-password", { email });
   await wait();
@@ -57,6 +59,7 @@ export async function forgotPassword(email) {
   };
 }
 
+// eslint-disable-next-line no-unused-vars
 export async function resetPassword(token, newPassword) {
   // Real version (Stage 7): await api.post("/auth/reset-password", { token, newPassword });
   await wait();

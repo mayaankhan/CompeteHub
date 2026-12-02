@@ -45,7 +45,7 @@ export default function ManageCompetitions() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const all = data || [];
+  const all = useMemo(() => data || [], [data]);
 
   const visible = useMemo(() => {
     const term = search.trim().toLowerCase();

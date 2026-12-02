@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { AuthContext } from "../context/authContext";
+import { AuthContext } from "../context/authContextValue";
 export default function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {
