@@ -4,12 +4,14 @@ import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
 import Footer from "../components/Footer";
 import useAuth from "../hooks/useAuth";
-import { mockNotifications } from "../mock/notifications";
+import useAsyncData from "../hooks/useAsyncData";
+import { getNotifications } from "../services/notificationService";
 
 export default function DashboardLayout({ role }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const notifications = useAsyncData(getNotifications, []);
 
   const handleLogout = () => {
     logout();
@@ -27,7 +29,7 @@ export default function DashboardLayout({ role }) {
       <div className="ch-main">
         <Navbar
           user={user}
-          notifications={mockNotifications}
+          notifications={notifications.data || []}
           onMenuClick={() => setSidebarOpen(true)}
           onLogout={handleLogout}
         />

@@ -1,3 +1,4 @@
+import { USE_MOCK } from "./env";
 export const CATEGORIES = [
   "Hackathons",
   "Programming",
@@ -58,5 +59,5 @@ export const ROLE_HOME = {
   organizer: "/organizer/dashboard",
   admin: "/admin/dashboard",
 };
-export const MAX_CERT_MB = 1;
+export const MAX_CERT_MB = USE_MOCK ? 1 : 5; // mock mode stores files in the browser, so it stays small
 export const CERT_TYPES = ["application/pdf", "image/png", "image/jpeg"];

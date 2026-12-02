@@ -7,8 +7,13 @@ export function fileToDataUrl(file) {
   });
 }
 
-// Browsers block opening data: URLs directly, so convert to a temporary blob URL
-export async function openInNewTab(dataUrl) {
-  const blob = await (await fetch(dataUrl)).blob();
+export async function openInNewTab(url) {
+  // Real mode: a normal (signed) link can be opened directly
+  if (!url.startsWith("data:")) {
+    window.open(url, "_blank", "noopener");
+    return;
+  }
+  // Mock mode: browsers block opening data: URLs, so convert to a temporary blob URL
+  const blob = await (await fetch(url)).blob();
   window.open(URL.createObjectURL(blob), "_blank", "noopener");
 }

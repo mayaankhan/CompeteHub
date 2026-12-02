@@ -4,6 +4,7 @@ import FormField from "../../components/FormField";
 import useAuth from "../../hooks/useAuth";
 import { validateEmail, validateRequired } from "../../utils/validators";
 import { ROLE_HOME } from "../../config/constants";
+import { USE_MOCK } from "../../config/env";
 
 export default function Login() {
   const { login } = useAuth();
@@ -95,12 +96,14 @@ export default function Login() {
         New to CompeteHub? <Link to="/register">Create an account</Link>
       </p>
 
-      <div className="ch-demo-box mt-4">
-        <strong>Demo accounts (mock mode)</strong>
-        <div>student@demo.com / Student123</div>
-        <div>organizer@demo.com / Organizer123</div>
-        <div>admin@demo.com / Admin123</div>
-      </div>
+      {USE_MOCK && (
+        <div className="ch-demo-box mt-4">
+          <strong>Demo accounts (mock mode)</strong>
+          <div>student@demo.com / Student123</div>
+          <div>organizer@demo.com / Organizer123</div>
+          <div>admin@demo.com / Admin123</div>
+        </div>
+      )}
     </>
   );
 }

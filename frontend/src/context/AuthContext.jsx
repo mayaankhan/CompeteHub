@@ -1,4 +1,4 @@
-import { createContext, useState, useCallback } from "react";
+import { createContext, useState, useCallback, useEffect } from "react";
 import * as authService from "../services/authService";
 
 export const AuthContext = createContext(null);
@@ -24,6 +24,12 @@ export function AuthProvider({ children }) {
     setUser(userData);
   };
 
+  const clearSession = useCallback(() => {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    setUser(null);
+  }, []);
+
   const login = useCallback(async (email, password) => {
     const { token, user: userData } = await authService.login(email, password);
     saveSession(token, userData);
@@ -36,18 +42,19 @@ export function AuthProvider({ children }) {
     return userData;
   }, []);
 
-  const logout = useCallback(() => {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
-    setUser(null);
-  }, []);
+  // If the backend says our token is no longer valid, log out.
+  // ProtectedRoute then sends the user to /login automatically.
+  useEffect(() => {
+    window.addEventListener("ch:unauthorized", clearSession);
+    return () => window.removeEventListener("ch:unauthorized", clearSession);
+  }, [clearSession]);
 
   const value = {
     user,
     isAuthenticated: Boolean(user),
     login,
     register,
-    logout,
+    logout: clearSession,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

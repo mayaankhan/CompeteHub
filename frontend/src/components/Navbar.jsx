@@ -1,5 +1,6 @@
 import { FaBars } from "react-icons/fa";
 import NotificationBell from "./NotificationBell";
+import { USE_MOCK } from "../config/env";
 
 function getInitials(name = "") {
   return name
@@ -25,6 +26,7 @@ export default function Navbar({ user, notifications, onMenuClick, onLogout }) {
         <span className="text-secondary d-none d-sm-inline">
           Welcome, {user.name.split(" ")[0]}
         </span>
+        {USE_MOCK && <span className="ch-chip">Mock data</span>}
       </div>
 
       <div className="d-flex align-items-center gap-2">
