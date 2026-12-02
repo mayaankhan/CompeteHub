@@ -11,4 +11,9 @@ const env = {
   awsRegion: process.env.AWS_REGION,
 };
 
+// Stop the server early if the secret is missing
+if (!env.jwtSecret) {
+  throw new Error('JWT_SECRET is missing. Add it to your .env file.');
+}
+
 module.exports = env;
