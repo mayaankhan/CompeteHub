@@ -1,7 +1,6 @@
-import { createContext, useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect } from "react";
+import { AuthContext } from "./authContext";
 import * as authService from "../services/authService";
-
-export const AuthContext = createContext(null);
 
 const USER_KEY = "ch_user";
 const TOKEN_KEY = "ch_token";
