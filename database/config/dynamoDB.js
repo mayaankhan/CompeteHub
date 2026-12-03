@@ -3,34 +3,31 @@ const { DynamoDBDocumentClient } = require('@aws-sdk/lib-dynamodb');
 const { fromLoginCredentials } = require('@aws-sdk/credential-providers');
 const path = require('path');
 
-// Load environment variables
 require('dotenv').config({
     path: path.resolve(__dirname, '../.env')
 });
 
-// AWS configuration
 const region = process.env.AWS_REGION || 'ap-southeast-2';
 
-// Connect using the authenticated AWS CLI profile
+// Use the developer's own AWS CLI login profile when provided.
+// If AWS_PROFILE is not set, use the SDK's default credential chain.
+// This supports IAM roles when deployed on AWS EC2.
+const credentials = process.env.AWS_PROFILE
+    ? fromLoginCredentials({
+        profile: process.env.AWS_PROFILE,
+        clientConfig: { region }
+    })
+    : undefined;
+
 const client = new DynamoDBClient({
     region,
-    credentials: fromLoginCredentials({
-        profile: 'competehub-db',
-        clientConfig: {
-            region
-        }
-    })
+    ...(credentials ? { credentials } : {})
 });
 
-// Create DynamoDB Document Client
 const dynamoDB = DynamoDBDocumentClient.from(client, {
     marshallOptions: {
         removeUndefinedValues: true
     }
 });
 
-// Export clients
-module.exports = {
-    dynamoDB,
-    client
-};
+module.exports = { dynamoDB, client };
