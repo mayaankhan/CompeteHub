@@ -1,4 +1,23 @@
+
 const { sendError } = require('../utils/responseHandler');
+
+// AWS/DynamoDB problems we want to report as "service unavailable"
+const DATABASE_ERROR_NAMES = [
+  'CredentialsProviderError',
+  'TokenProviderError',
+  'ExpiredTokenException',
+  'ResourceNotFoundException',
+  'AccessDeniedException',
+  'ThrottlingException',
+  'ProvisionedThroughputExceededException',
+  'RequestLimitExceeded',
+  'ServiceUnavailable',
+  'TimeoutError',
+];
+
+// AWS SDK service errors carry a "$metadata" object
+const isDatabaseError = (err) =>
+  Boolean(err.$metadata) || DATABASE_ERROR_NAMES.includes(err.name);
 
 // Last middleware in the app. Catches every error.
 const errorHandler = (err, req, res, next) => {
@@ -10,6 +29,12 @@ const errorHandler = (err, req, res, next) => {
   // Errors we threw on purpose are safe to show
   if (err.isOperational) {
     return sendError(res, err.statusCode, err.message, err.errors);
+  }
+
+  // Database / AWS problems: log details here, hide them from the client
+  if (isDatabaseError(err)) {
+    console.error('Database error:', err.name, '-', err.message);
+    return sendError(res, 503, 'Database service is temporarily unavailable');
   }
 
   // Unknown errors: log in the terminal, but hide details from the client
