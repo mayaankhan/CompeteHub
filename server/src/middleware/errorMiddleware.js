@@ -31,6 +31,15 @@ const errorHandler = (err, req, res, next) => {
     return sendError(res, err.statusCode, err.message, err.errors);
   }
 
+  // A conditional write failed: the record changed or no longer exists
+  if (err.name === 'ConditionalCheckFailedException') {
+    return sendError(
+      res,
+      409,
+      'The record was changed or no longer exists. Please refresh and try again.'
+    );
+  }
+
   // Database / AWS problems: log details here, hide them from the client
   if (isDatabaseError(err)) {
     console.error('Database error:', err.name, '-', err.message);
