@@ -5,7 +5,7 @@ import {
   FaClipboardList,
   FaCheckCircle,
 } from "react-icons/fa";
-import PageHeader from "../../components/PageHeader";
+import DashboardBanner from "../../components/DashboardBanner";
 import StatCard from "../../components/StatCard";
 import CompetitionCard from "../../components/CompetitionCard";
 import LoadingSpinner from "../../components/LoadingSpinner";
@@ -38,10 +38,22 @@ export default function StudentDashboard() {
 
   return (
     <>
-      <PageHeader
+      <DashboardBanner
+        pill={
+          s.upcomingDeadlines.length > 0
+            ? `${s.upcomingDeadlines.length} saved competition${s.upcomingDeadlines.length === 1 ? "" : "s"} closing soon`
+            : undefined
+        }
         title={`Welcome back, ${user.name.split(" ")[0]}`}
-        subtitle="Here is what's happening with your competitions."
-      />
+        subtitle="Here's what's happening with your competitions."
+      >
+        <Link to="/student/browse" className="btn btn-primary">
+          Browse competitions
+        </Link>
+        <Link to="/student/recommended" className="btn btn-outline-secondary">
+          View matches
+        </Link>
+      </DashboardBanner>
 
       <div className="row g-3 mb-4">
         <div className="col-12 col-sm-6 col-xl-3">

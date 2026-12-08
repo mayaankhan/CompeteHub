@@ -7,6 +7,7 @@ import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import "./styles/global.css";
 import "./styles/components.css";
 import "./styles/dashboard.css";
+import "./styles/banner.css";
 import "./styles/auth.css";
 import "./App.css";
 

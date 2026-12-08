@@ -99,7 +99,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background-color: rgba(34, 211, 238, 0.15);
+  background-color: rgba(91, 155, 255, 0.15);
   color: var(--ch-accent);
   display: inline-flex;
   align-items: center;
@@ -148,7 +148,7 @@
 }
 .ch-badge.registered {
   color: var(--ch-accent);
-  background: rgba(34, 211, 238, 0.15);
+  background: rgba(91, 155, 255, 0.15);
 }
 .ch-badge.completed {
   color: #a78bfa;
@@ -172,7 +172,7 @@
 }
 .ch-stat-icon.accent {
   color: var(--ch-accent);
-  background: rgba(34, 211, 238, 0.15);
+  background: rgba(91, 155, 255, 0.15);
 }
 .ch-stat-icon.success {
   color: var(--ch-success);
@@ -221,7 +221,7 @@
 }
 .ch-chip.accent {
   color: var(--ch-accent);
-  background: rgba(34, 211, 238, 0.12);
+  background: rgba(91, 155, 255, 0.12);
 }
 .ch-prize {
   color: var(--ch-text);
@@ -589,7 +589,7 @@
 }
 .ch-queue-item.active {
   border-color: var(--ch-accent);
-  background-color: rgba(34, 211, 238, 0.08);
+  background-color: rgba(91, 155, 255, 0.08);
 }
 
 /* Red button for "Confirm rejection" */

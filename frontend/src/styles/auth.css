@@ -43,7 +43,7 @@
   color: var(--ch-text);
 }
 .ch-pick.selected {
-  background-color: rgba(34, 211, 238, 0.15);
+  background-color: rgba(91, 155, 255, 0.15);
   border-color: var(--ch-accent);
   color: var(--ch-accent);
 }

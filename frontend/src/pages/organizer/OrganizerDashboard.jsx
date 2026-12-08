@@ -6,7 +6,7 @@ import {
   FaTimesCircle,
   FaPlus,
 } from "react-icons/fa";
-import PageHeader from "../../components/PageHeader";
+import DashboardBanner from "../../components/DashboardBanner";
 import StatCard from "../../components/StatCard";
 import StatusBadge from "../../components/StatusBadge";
 import LoadingSpinner from "../../components/LoadingSpinner";
@@ -25,16 +25,23 @@ export default function OrganizerDashboard() {
 
   return (
     <>
-      <PageHeader
+      <DashboardBanner
+        pill={
+          data.pending > 0
+            ? `${data.pending} submission${data.pending === 1 ? "" : "s"} waiting for review`
+            : undefined
+        }
         title={`Welcome, ${user.name.split(" ")[0]}`}
         subtitle="Manage the competitions you've submitted to CompeteHub."
-        actions={
-          <Link to="/organizer/submit" className="btn btn-primary">
-            <FaPlus className="me-2" />
-            Submit competition
-          </Link>
-        }
-      />
+      >
+        <Link to="/organizer/submit" className="btn btn-primary">
+          <FaPlus className="me-2" />
+          Submit competition
+        </Link>
+        <Link to="/organizer/submissions" className="btn btn-outline-secondary">
+          My submissions
+        </Link>
+      </DashboardBanner>
 
       <div className="row g-3 mb-4">
         <div className="col-12 col-sm-6 col-xl-3">

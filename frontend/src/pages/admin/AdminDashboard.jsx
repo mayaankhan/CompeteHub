@@ -6,7 +6,7 @@ import {
   FaCheckCircle,
   FaTimesCircle,
 } from "react-icons/fa";
-import PageHeader from "../../components/PageHeader";
+import DashboardBanner from "../../components/DashboardBanner";
 import StatCard from "../../components/StatCard";
 import LoadingSpinner from "../../components/LoadingSpinner";
 import ErrorAlert from "../../components/ErrorAlert";
@@ -22,10 +22,22 @@ export default function AdminDashboard() {
 
   return (
     <>
-      <PageHeader
+      <DashboardBanner
+        pill={
+          data.pending > 0
+            ? `${data.pending} submission${data.pending === 1 ? "" : "s"} waiting for review`
+            : undefined
+        }
         title="Admin Dashboard"
         subtitle="An overview of everything on CompeteHub."
-      />
+      >
+        <Link to="/admin/review" className="btn btn-primary">
+          Review submissions
+        </Link>
+        <Link to="/admin/competitions" className="btn btn-outline-secondary">
+          Manage competitions
+        </Link>
+      </DashboardBanner>
 
       <div className="ch-stat-grid mb-4">
         <StatCard icon={FaUsers} label="Total users" value={data.totalUsers} />
