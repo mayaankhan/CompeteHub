@@ -1,9 +1,13 @@
-
 const express = require('express');
 const cors = require('cors');
 const env = require('./config/env');
 const authRoutes = require('./routes/authRoutes');
+const userRoutes = require('./routes/userRoutes');
 const competitionRoutes = require('./routes/competitionRoutes');
+const recommendationRoutes = require('./routes/recommendationRoutes');
+const savedCompetitionRoutes = require('./routes/savedCompetitionRoutes');
+const registrationRoutes = require('./routes/registrationRoutes');
+const deadlineRoutes = require('./routes/deadlineRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const notFound = require('./middleware/notFoundMiddleware');
 const errorHandler = require('./middleware/errorMiddleware');
@@ -26,7 +30,12 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 app.use('/api/competitions', competitionRoutes);
+app.use('/api/recommendations', recommendationRoutes);
+app.use('/api/saved-competitions', savedCompetitionRoutes);
+app.use('/api/registrations', registrationRoutes);
+app.use('/api/deadlines', deadlineRoutes);
 app.use('/api/admin', adminRoutes);
 
 // These two must stay LAST

@@ -110,6 +110,18 @@ const getApprovedCompetitionById = async (competitionId) => {
   return withOrganizer;
 };
 
+// All approved competitions, without paging (used by recommendations and deadlines)
+const getAllApprovedCompetitions = async () => {
+  const approved = await competitionRepository.getApprovedCompetitions();
+  return approved.map(forPublic);
+};
+
+// Map of competitionId -> public competition, used to join saved/registered lists
+const getApprovedCompetitionMap = async () => {
+  const approved = await getAllApprovedCompetitions();
+  return new Map(approved.map((competition) => [competition.competitionId, competition]));
+};
+
 // ---------- Organizer ----------
 
 const submitCompetition = async (organizer, body) => {
@@ -201,6 +213,8 @@ const reviewCompetition = async (competitionId, decision, reason, adminId) => {
 module.exports = {
   getApprovedCompetitions,
   getApprovedCompetitionById,
+  getAllApprovedCompetitions,
+  getApprovedCompetitionMap,
   submitCompetition,
   getMySubmissions,
   updateCompetition,
