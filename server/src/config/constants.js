@@ -1,5 +1,4 @@
-
-// Shared constants for competitions
+// Shared constants
 
 const CATEGORIES = [
   'Hackathons',
@@ -44,6 +43,9 @@ const EDITABLE_FIELDS = [
 
 const DATE_FIELDS = ['registrationDeadline', 'startDate', 'endDate'];
 
+// Certificate uploads (achievements): 5 MB maximum
+const MAX_CERTIFICATE_BYTES = 5 * 1024 * 1024;
+
 module.exports = {
   CATEGORIES,
   MODES,
@@ -52,4 +54,5 @@ module.exports = {
   STATUS_VALUES,
   EDITABLE_FIELDS,
   DATE_FIELDS,
+  MAX_CERTIFICATE_BYTES,
 };
