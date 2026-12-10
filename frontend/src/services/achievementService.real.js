@@ -1,83 +1,87 @@
-import axios from "axios";
+
 import api from "./api";
 
 const enc = encodeURIComponent;
 
-// The UI reads certificate.dataUrl as "the address the browser can display".
-// In mock mode that is a data: URL, in real mode it is the temporary signed S3 URL.
+// Preserve the certificate display format used by the existing UI.
 function normalize(achievement) {
   return {
     ...achievement,
     certificate: achievement.certificate
-      ? { ...achievement.certificate, dataUrl: achievement.certificate.url }
+      ? {
+          ...achievement.certificate,
+          dataUrl: achievement.certificate.url,
+        }
       : null,
   };
 }
 
-// Upload flow:
-//  1. Ask OUR backend for a short-lived pre-signed S3 upload URL
-//  2. PUT the file straight to S3 (it never passes through the Express server)
-//  3. Send only the S3 "key" to the backend together with the achievement
-async function prepareCertificate(certificate) {
-  if (!certificate) return null;
-
-  // Existing certificate that is already stored in S3: keep it
-  if (certificate.key) {
-    return {
-      key: certificate.key,
-      name: certificate.name,
-      type: certificate.type,
-    };
-  }
-
-  const { data } = await api.post("/uploads/certificate-url", {
-    fileName: certificate.name,
-    contentType: certificate.type,
-  });
-
-  const blob = await (await fetch(certificate.dataUrl)).blob();
-  try {
-    // Plain axios on purpose: the pre-signed URL must NOT get our Authorization header
-    await axios.put(data.uploadUrl, blob, {
-      headers: { "Content-Type": certificate.type },
-    });
-  } catch {
-    throw new Error("Could not upload the certificate. Please try again.");
-  }
-  return { key: data.key, name: certificate.name, type: certificate.type };
-}
-
-async function buildPayload(form) {
+function buildPayload(form) {
   return {
     competitionName: form.competitionName.trim(),
     date: form.date,
     result: form.result.trim(),
     description: form.description.trim(),
-    certificate: await prepareCertificate(form.certificate),
   };
 }
 
+// Convert the selected certificate into a File for multipart upload.
+async function uploadCertificate(id, certificate) {
+  if (!certificate?.dataUrl) return;
+
+  const blob = await (await fetch(certificate.dataUrl)).blob();
+  const file = new File(
+    [blob],
+    certificate.name || "certificate",
+    { type: certificate.type || blob.type },
+  );
+
+  const formData = new FormData();
+  formData.append("certificate", file);
+
+  await api.post(
+    `/achievements/${enc(id)}/certificate`,
+    formData,
+    {
+      headers: {
+        "Content-Type": undefined,
+      },
+    },
+  );
+}
+
 export async function getAchievements() {
-  const { data } = await api.get("/students/me/achievements");
-  return data.map(normalize);
+  const { data } = await api.get("/achievements");
+  return (data.data || []).map(normalize);
 }
 
 export async function addAchievement(form) {
-  const { data } = await api.post(
-    "/students/me/achievements",
-    await buildPayload(form),
-  );
-  return normalize(data);
+  const { data } = await api.post("/achievements", buildPayload(form));
+
+  const achievement = data.data;
+
+  if (form.certificate?.dataUrl) {
+    await uploadCertificate(achievement.id, form.certificate);
+  }
+
+  return normalize(achievement);
 }
 
 export async function updateAchievement(id, form) {
   const { data } = await api.put(
-    `/students/me/achievements/${enc(id)}`,
-    await buildPayload(form),
+    `/achievements/${enc(id)}`,
+    buildPayload(form),
   );
-  return normalize(data);
+
+  const achievement = data.data;
+
+  if (form.certificate?.dataUrl) {
+    await uploadCertificate(id, form.certificate);
+  }
+
+  return normalize(achievement);
 }
 
 export async function deleteAchievement(id) {
-  await api.delete(`/students/me/achievements/${enc(id)}`);
+  await api.delete(`/achievements/${enc(id)}`);
 }

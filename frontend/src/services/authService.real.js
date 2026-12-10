@@ -1,33 +1,36 @@
+
 import api from "./api";
 
 export async function login(email, password) {
   const { data } = await api.post("/auth/login", { email, password });
-  return { token: data.token, user: data.user };
+
+  return {
+    token: data.data.token,
+    user: data.data.user,
+  };
 }
 
 export async function register(formData) {
   const payload = { ...formData };
-  delete payload.confirmPassword; // the server doesn't need it
+  delete payload.confirmPassword;
+
   const { data } = await api.post("/auth/register", payload);
-  return { token: data.token, user: data.user };
-}
 
-export async function forgotPassword(email) {
-  const { data } = await api.post("/auth/forgot-password", { email });
   return {
-    message:
-      data.message ||
-      "If that email is registered, a reset link has been sent.",
+    token: data.data.token,
+    user: data.data.user,
   };
 }
 
-export async function resetPassword(token, newPassword) {
-  const { data } = await api.post("/auth/reset-password", {
-    token,
-    newPassword,
-  });
-  return {
-    message:
-      data.message || "Your password has been reset. You can log in now.",
-  };
+// Password reset is not supported by the current backend.
+export async function forgotPassword() {
+  throw new Error(
+    "Password reset is currently unavailable. Please contact an administrator for assistance.",
+  );
+}
+
+export async function resetPassword() {
+  throw new Error(
+    "Password reset is currently unavailable. Please contact an administrator for assistance.",
+  );
 }
