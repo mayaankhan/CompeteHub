@@ -16,4 +16,7 @@ export const {
   unregister,
   getDeadlineReminders,
   getDashboardSummary,
+  getReminderStatus,
+  subscribeToReminders,
+  unsubscribeFromReminders,
 } = impl;

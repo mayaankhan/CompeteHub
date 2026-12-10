@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FaTrophy,
@@ -13,7 +14,12 @@ import ErrorAlert from "../../components/ErrorAlert";
 import useAuth from "../../hooks/useAuth";
 import useAsyncData from "../../hooks/useAsyncData";
 import useSavedIds from "../../hooks/useSavedIds";
-import { getDashboardSummary } from "../../services/registrationService";
+import {
+  getDashboardSummary,
+  getReminderStatus,
+  subscribeToReminders,
+  unsubscribeFromReminders,
+} from "../../services/registrationService";
 import { getRecommendedCompetitions } from "../../services/competitionService";
 import { getDeadlineInfo, timeAgo } from "../../utils/dateUtils";
 
@@ -22,6 +28,27 @@ export default function StudentDashboard() {
   const summary = useAsyncData(getDashboardSummary, []);
   const recommended = useAsyncData(getRecommendedCompetitions, []);
   const { savedIds, toggleSave } = useSavedIds();
+
+  const [reminderStatus, setReminderStatus] = useState(null);
+  const [reminderLoading, setReminderLoading] = useState(true);
+  const [reminderActionLoading, setReminderActionLoading] = useState(false);
+  const [reminderMessage, setReminderMessage] = useState("");
+  const [reminderError, setReminderError] = useState("");
+
+  useEffect(() => {
+    const loadReminderStatus = async () => {
+      try {
+        const status = await getReminderStatus();
+        setReminderStatus(status);
+      } catch (error) {
+        setReminderError(error.message);
+      } finally {
+        setReminderLoading(false);
+      }
+    };
+
+    loadReminderStatus();
+  }, []);
 
   if (summary.error)
     return <ErrorAlert message={summary.error} onRetry={summary.reload} />;
@@ -35,6 +62,42 @@ export default function StudentDashboard() {
     await toggleSave(id);
     summary.reload(); // keep the Saved count up to date
   };
+
+  const handleSubscribe = async () => {
+    setReminderActionLoading(true);
+    setReminderMessage("");
+    setReminderError("");
+
+    try {
+      const response = await subscribeToReminders();
+      setReminderStatus(response.data);
+      setReminderMessage(response.message);
+    } catch (error) {
+      setReminderError(error.message);
+    } finally {
+      setReminderActionLoading(false);
+    }
+  };
+
+  const handleUnsubscribe = async () => {
+    setReminderActionLoading(true);
+    setReminderMessage("");
+    setReminderError("");
+
+    try {
+      await unsubscribeFromReminders();
+      setReminderStatus({
+        subscribed: false,
+        pendingConfirmation: false,
+      });
+      setReminderMessage("You have unsubscribed from email notifications.");
+    } catch (error) {
+      setReminderError(error.message);
+    } finally {
+      setReminderActionLoading(false);
+    }
+  };
+
 
   return (
     <>
@@ -140,6 +203,70 @@ export default function StudentDashboard() {
             )}
           </div>
         </div>
+      </div>
+
+      <div className="ch-card mb-4">
+        <h2 className="ch-section-title">Deadline Email Notifications</h2>
+
+        <p className="text-secondary">
+          Receive email reminders about upcoming competition deadlines.
+        </p>
+
+        {reminderLoading ? (
+          <p className="text-secondary mb-0">Checking subscription status...</p>
+        ) : (
+          <>
+            <p>
+              <strong>Subscription status: </strong>
+              {reminderStatus?.subscribed
+                ? "Active"
+                : reminderStatus?.pendingConfirmation
+                  ? "Pending Confirmation"
+                  : "Not Subscribed"}
+            </p>
+
+            {reminderStatus?.pendingConfirmation && (
+              <p className="text-info">
+                Check Your Email: AWS SNS has sent a confirmation email.
+                Click the confirmation link in that email to activate
+                notifications.
+              </p>
+            )}
+
+            {!reminderStatus?.subscribed &&
+              !reminderStatus?.pendingConfirmation && (
+                <button
+                  className="btn btn-primary"
+                  onClick={handleSubscribe}
+                  disabled={reminderActionLoading}
+                >
+                  {reminderActionLoading
+                    ? "Please wait..."
+                    : "Enable Email Notifications"}
+                </button>
+              )}
+
+            {reminderStatus?.subscribed && (
+              <button
+                className="btn btn-outline-danger"
+                onClick={handleUnsubscribe}
+                disabled={reminderActionLoading}
+              >
+                {reminderActionLoading
+                  ? "Please wait..."
+                  : "Unsubscribe from Notifications"}
+              </button>
+            )}
+          </>
+        )}
+
+        {reminderMessage && (
+          <p className="text-success mt-3 mb-0">{reminderMessage}</p>
+        )}
+
+        {reminderError && (
+          <p className="text-danger mt-3 mb-0">{reminderError}</p>
+        )}
       </div>
 
       <div className="d-flex justify-content-between align-items-center mb-3">

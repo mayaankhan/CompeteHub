@@ -59,3 +59,19 @@ export async function getDashboardSummary() {
   const { data } = await api.get("/students/me/dashboard");
   return data;
 }
+
+/* ---------- Email notification subscriptions ---------- */
+
+export async function getReminderStatus() {
+  const { data } = await api.get("/reminders/status");
+  return data.data;
+}
+
+export async function subscribeToReminders() {
+  const { data } = await api.post("/reminders/subscribe");
+  return data;
+}
+
+export async function unsubscribeFromReminders() {
+  await api.delete("/reminders/subscribe");
+}

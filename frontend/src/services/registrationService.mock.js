@@ -142,3 +142,43 @@ export async function getDashboardSummary() {
     recentActivity: readJSON(userKey("activity"), []).slice(0, 6),
   };
 }
+
+/* ---------- Email notification subscriptions ---------- */
+
+const readReminderStatus = () =>
+  readJSON(userKey("reminder_subscription"), {
+    subscribed: false,
+    pendingConfirmation: false,
+  });
+
+export async function getReminderStatus() {
+  await wait(150);
+  return readReminderStatus();
+}
+
+export async function subscribeToReminders() {
+  await wait(250);
+
+  const status = {
+    subscribed: false,
+    pendingConfirmation: true,
+  };
+
+  writeJSON(userKey("reminder_subscription"), status);
+
+  return {
+    success: true,
+    message:
+      "Confirmation email sent. Click the link in it to start receiving reminders",
+    data: status,
+  };
+}
+
+export async function unsubscribeFromReminders() {
+  await wait(250);
+
+  writeJSON(userKey("reminder_subscription"), {
+    subscribed: false,
+    pendingConfirmation: false,
+  });
+}
