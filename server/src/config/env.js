@@ -8,11 +8,18 @@ const env = {
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1d',
-  awsRegion: process.env.AWS_REGION,
 
-  // 'local' saves certificates in server/uploads. 's3' uses the S3 bucket (Stage 7).
+  awsRegion: process.env.AWS_REGION || 'ap-southeast-2',
+  // Local development only (your `aws login` profile). Leave UNSET on EC2:
+  // there the instance's IAM role is used automatically.
+  awsProfile: process.env.AWS_PROFILE,
+
+  // 'local' saves certificates in server/uploads. 's3' uses the private S3 bucket.
   storageDriver: (process.env.STORAGE_DRIVER || 'local').toLowerCase(),
   s3BucketName: process.env.S3_BUCKET_NAME,
+
+  // Deadline reminder emails (SNS topic). Empty = reminders switched off.
+  snsTopicArn: process.env.SNS_TOPIC_ARN,
 };
 
 // Stop the server early if the secret is missing

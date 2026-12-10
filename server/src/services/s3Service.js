@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const env = require('../config/env');
 const AppError = require('../utils/AppError');
+const { getClientConfig } = require('../config/aws');
 
 // ---------- Local driver ----------
 
@@ -64,7 +65,7 @@ const loadS3 = () => {
     );
   }
 
-  s3Cache = { sdk, client: new sdk.S3Client({ region: env.awsRegion }) };
+  s3Cache = { sdk, client: new sdk.S3Client(getClientConfig()) };
   return s3Cache;
 };
 
