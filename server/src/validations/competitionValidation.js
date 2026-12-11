@@ -54,7 +54,11 @@ const competitionBodyRules = (isCreate) => {
 
     field('registrationDeadline')
       .custom(isIsoDateTime).withMessage(`Registration deadline ${DATETIME_MESSAGE}`).bail()
-      .custom((value) => Date.parse(value) > Date.now())
+      .custom((value, { req }) => {
+        // Admins may edit existing competitions without being forced to push back past deadlines
+        if (!isCreate && req.user?.role === 'Admin') return true;
+        return Date.parse(value) > Date.now();
+      })
       .withMessage('Registration deadline must be in the future'),
 
     field('startDate')

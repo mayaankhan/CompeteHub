@@ -69,18 +69,29 @@ const loadS3 = () => {
   return s3Cache;
 };
 
+const tagS3Error = (error) => {
+  if (error && !error.isOperational) {
+    error.awsService = 's3';
+  }
+  return error;
+};
+
 const s3Driver = {
   async save(key, buffer, contentType) {
     const { sdk, client } = loadS3();
-    await client.send(
-      new sdk.PutObjectCommand({
-        Bucket: env.s3BucketName,
-        Key: key,
-        Body: buffer,
-        ContentType: contentType,
-        ServerSideEncryption: 'AES256',
-      })
-    );
+    try {
+      await client.send(
+        new sdk.PutObjectCommand({
+          Bucket: env.s3BucketName,
+          Key: key,
+          Body: buffer,
+          ContentType: contentType,
+          ServerSideEncryption: 'AES256',
+        })
+      );
+    } catch (error) {
+      throw tagS3Error(error);
+    }
   },
 
   async stream(key) {
@@ -92,13 +103,17 @@ const s3Driver = {
       return response.Body;
     } catch (error) {
       if (error.name === 'NoSuchKey') throw new AppError('Certificate file not found', 404);
-      throw error;
+      throw tagS3Error(error);
     }
   },
 
   async remove(key) {
     const { sdk, client } = loadS3();
-    await client.send(new sdk.DeleteObjectCommand({ Bucket: env.s3BucketName, Key: key }));
+    try {
+      await client.send(new sdk.DeleteObjectCommand({ Bucket: env.s3BucketName, Key: key }));
+    } catch (error) {
+      throw tagS3Error(error);
+    }
   },
 };
 

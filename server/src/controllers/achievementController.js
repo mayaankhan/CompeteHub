@@ -61,7 +61,8 @@ const getCertificate = asyncHandler(async (req, res) => {
     req.params.id
   );
 
-  const disposition = req.query.download === 'true' ? 'attachment' : 'inline';
+  const isDownload = ['true', '1'].includes(String(req.query.download).toLowerCase());
+  const disposition = isDownload ? 'attachment' : 'inline';
 
   res.setHeader('Content-Type', contentType);
   res.setHeader('Content-Disposition', `${disposition}; filename="${filename}"`);

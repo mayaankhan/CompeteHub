@@ -28,18 +28,29 @@ const loadSns = () => {
   return cache;
 };
 
+const tagSnsError = (error) => {
+  if (error && !error.isOperational) {
+    error.awsService = 'sns';
+  }
+  return error;
+};
+
 const listAllSubscriptions = async () => {
   const { sdk, client } = loadSns();
   const all = [];
   let token;
 
-  do {
-    const page = await client.send(
-      new sdk.ListSubscriptionsByTopicCommand({ TopicArn: env.snsTopicArn, NextToken: token })
-    );
-    all.push(...(page.Subscriptions || []));
-    token = page.NextToken;
-  } while (token);
+  try {
+    do {
+      const page = await client.send(
+        new sdk.ListSubscriptionsByTopicCommand({ TopicArn: env.snsTopicArn, NextToken: token })
+      );
+      all.push(...(page.Subscriptions || []));
+      token = page.NextToken;
+    } while (token);
+  } catch (error) {
+    throw tagSnsError(error);
+  }
 
   return all;
 };
@@ -51,17 +62,21 @@ const getReminderStatus = async (email) =>
 const subscribeToReminders = async (email, studentId) => {
   const { sdk, client } = loadSns();
 
-  await client.send(
-    new sdk.SubscribeCommand({
-      TopicArn: env.snsTopicArn,
-      Protocol: 'email',
-      Endpoint: email,
-      Attributes: {
-        FilterPolicy: JSON.stringify(buildFilterPolicy(studentId)),
-        FilterPolicyScope: 'MessageAttributes',
-      },
-    })
-  );
+  try {
+    await client.send(
+      new sdk.SubscribeCommand({
+        TopicArn: env.snsTopicArn,
+        Protocol: 'email',
+        Endpoint: email,
+        Attributes: {
+          FilterPolicy: JSON.stringify(buildFilterPolicy(studentId)),
+          FilterPolicyScope: 'MessageAttributes',
+        },
+      })
+    );
+  } catch (error) {
+    throw tagSnsError(error);
+  }
 };
 
 // Pending (unconfirmed) subscriptions cannot be removed; AWS expires them after 3 days.
@@ -71,11 +86,15 @@ const unsubscribeFromReminders = async (email) => {
     String(s.SubscriptionArn).startsWith('arn:')
   );
 
-  await Promise.all(
-    confirmed.map((s) =>
-      client.send(new sdk.UnsubscribeCommand({ SubscriptionArn: s.SubscriptionArn }))
-    )
-  );
+  try {
+    await Promise.all(
+      confirmed.map((s) =>
+        client.send(new sdk.UnsubscribeCommand({ SubscriptionArn: s.SubscriptionArn }))
+      )
+    );
+  } catch (error) {
+    throw tagSnsError(error);
+  }
 
   return confirmed.length;
 };

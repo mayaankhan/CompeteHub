@@ -21,7 +21,7 @@ const filterAndSortCompetitions = (competitions, filters = {}) => {
   const search = normalizeText(filters.search);
   const from = filters.deadlineFrom ? toTime(filters.deadlineFrom) : null;
   const to = filters.deadlineTo ? toRangeEnd(filters.deadlineTo) : null;
-  const onlyUpcoming = String(filters.upcoming) === 'true';
+  const onlyUpcoming = ['true', '1'].includes(String(filters.upcoming).toLowerCase());
   const now = Date.now();
 
   const filtered = competitions.filter((competition) => {

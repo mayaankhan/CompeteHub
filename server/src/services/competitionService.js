@@ -110,10 +110,10 @@ const getApprovedCompetitionById = async (competitionId) => {
   return withOrganizer;
 };
 
-// All approved competitions, without paging (used by recommendations and deadlines)
+// All approved competitions, without paging (used by recommendations, saved, registrations, and deadlines)
 const getAllApprovedCompetitions = async () => {
   const approved = await competitionRepository.getApprovedCompetitions();
-  return approved.map(forPublic);
+  return attachOrganizers(approved.map(forPublic));
 };
 
 // Map of competitionId -> public competition, used to join saved/registered lists
@@ -147,7 +147,10 @@ const getMySubmissions = async (organizerId, query = {}) => {
     submissions = submissions.filter((c) => c.status === query.status);
   }
 
-  return { competitions: newestFirst(submissions).map(forOrganizer), total: submissions.length };
+  return {
+    competitions: await attachOrganizers(newestFirst(submissions).map(forOrganizer)),
+    total: submissions.length,
+  };
 };
 
 // ---------- Organizer (own) or Admin (any) ----------
