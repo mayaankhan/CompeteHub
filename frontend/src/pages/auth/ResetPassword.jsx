@@ -3,11 +3,12 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import FormField from "../../components/FormField";
 import { resetPassword } from "../../services/authService";
 import { validatePassword, validateConfirm } from "../../utils/validators";
+import { USE_MOCK } from "../../config/env";
 
 export default function ResetPassword() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const token = searchParams.get("token") || "demo-token";
+  const token = searchParams.get("token") || (USE_MOCK ? "demo-token" : "");
 
   const [form, setForm] = useState({
     password: "",
@@ -53,7 +54,12 @@ export default function ResetPassword() {
         Choose a strong password for your account.
       </p>
 
-      {success ? (
+      {!USE_MOCK ? (
+        <div className="alert alert-info">
+          Password reset is currently unavailable. Please contact an
+          administrator for assistance.
+        </div>
+      ) : success ? (
         <div className="alert alert-success">{success}</div>
       ) : (
         <>

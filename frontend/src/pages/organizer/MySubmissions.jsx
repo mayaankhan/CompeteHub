@@ -14,6 +14,7 @@ import {
   deleteSubmission,
 } from "../../services/organizerService";
 import { formatDate } from "../../utils/dateUtils";
+import { USE_MOCK } from "../../config/env";
 
 const TABS = [
   { value: "all", label: "All" },
@@ -143,7 +144,10 @@ export default function MySubmissions() {
           />
         ) : (
           visible.map((c) => {
-            const editable = c.status === "pending" || c.status === "rejected";
+            const canEdit =
+              c.status === "pending" || (USE_MOCK && c.status === "rejected");
+            const canWithdraw =
+              c.status === "pending" || c.status === "rejected";
             return (
               <div key={c.id} className="ch-list-item">
                 <div className="ch-list-main">
@@ -172,22 +176,22 @@ export default function MySubmissions() {
                   >
                     View
                   </button>
-                  {editable && (
-                    <>
-                      <Link
-                        to={`/organizer/submissions/${c.id}/edit`}
-                        className={`btn btn-sm ${c.status === "rejected" ? "btn-primary" : "btn-outline-primary"}`}
-                      >
-                        {c.status === "rejected" ? "Edit and resubmit" : "Edit"}
-                      </Link>
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline-secondary"
-                        onClick={() => handleWithdraw(c)}
-                      >
-                        Withdraw
-                      </button>
-                    </>
+                  {canEdit && (
+                    <Link
+                      to={`/organizer/submissions/${c.id}/edit`}
+                      className={`btn btn-sm ${c.status === "rejected" ? "btn-primary" : "btn-outline-primary"}`}
+                    >
+                      {c.status === "rejected" ? "Edit and resubmit" : "Edit"}
+                    </Link>
+                  )}
+                  {canWithdraw && (
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-secondary"
+                      onClick={() => handleWithdraw(c)}
+                    >
+                      Withdraw
+                    </button>
                   )}
                 </div>
               </div>
@@ -217,10 +221,12 @@ export default function MySubmissions() {
               <span>Organizer</span>
               <span>{viewing.organizer}</span>
             </li>
-            <li>
-              <span>Prize</span>
-              <span>{viewing.prize}</span>
-            </li>
+            {viewing.prize && (
+              <li>
+                <span>Prize</span>
+                <span>{viewing.prize}</span>
+              </li>
+            )}
             <li>
               <span>Register by</span>
               <span>{formatDate(viewing.deadline)}</span>
@@ -235,7 +241,7 @@ export default function MySubmissions() {
             </li>
             <li>
               <span>Location</span>
-              <span>{viewing.location}</span>
+              <span>{viewing.location || (viewing.mode === "Online" ? "Online" : "—")}</span>
             </li>
             <li>
               <span>Eligibility</span>
@@ -243,7 +249,7 @@ export default function MySubmissions() {
             </li>
           </ul>
 
-          {viewing.requiredSkills.length > 0 && (
+          {(viewing.requiredSkills || []).length > 0 && (
             <div className="d-flex flex-wrap gap-2 mb-3">
               {viewing.requiredSkills.map((s) => (
                 <span key={s} className="ch-tag">
@@ -253,14 +259,16 @@ export default function MySubmissions() {
             </div>
           )}
 
-          <a
-            href={viewing.registrationUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="small"
-          >
-            {viewing.registrationUrl}
-          </a>
+          {viewing.registrationUrl && (
+            <a
+              href={viewing.registrationUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="small"
+            >
+              {viewing.registrationUrl}
+            </a>
+          )}
         </Modal>
       )}
     </>

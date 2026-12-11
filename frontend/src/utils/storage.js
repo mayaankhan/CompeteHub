@@ -23,7 +23,7 @@ export function getCurrentUser() {
 export function userKey(name) {
   const user = getCurrentUser();
   if (!user) throw new Error("You must be logged in.");
-  return `ch_${name}_${user.id}`;
+  return `ch_${name}_${user.id || user.userId}`;
 }
 
 export function logActivity(text) {

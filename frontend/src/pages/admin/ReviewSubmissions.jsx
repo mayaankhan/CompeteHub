@@ -14,7 +14,7 @@ import {
 } from "../../services/adminService";
 import { formatDate } from "../../utils/dateUtils";
 
-const MAX_REASON = 300;
+const MAX_REASON = 500;
 
 export default function ReviewSubmissions() {
   const { data, loading, error, reload, setData } = useAsyncData(
@@ -64,7 +64,11 @@ export default function ReviewSubmissions() {
   };
 
   const handleReject = async () => {
-    if (reason.length > MAX_REASON) {
+    if (!reason.trim()) {
+      setReasonError("Please provide a rejection reason.");
+      return;
+    }
+    if (reason.trim().length > MAX_REASON) {
       setReasonError(`Keep the reason under ${MAX_REASON} characters.`);
       return;
     }
@@ -147,7 +151,7 @@ export default function ReviewSubmissions() {
                   {rejecting ? (
                     <>
                       <FormField
-                        label="Reason for rejection (optional)"
+                        label="Reason for rejection"
                         name="reason"
                         as="textarea"
                         value={reason}

@@ -1,45 +1,36 @@
-
 import api from "./api";
-import { buildCompetitionPayload } from "../utils/competitionPayload";
+import {
+  normalizeCompetition,
+  toCompetitionApiPayload,
+} from "../utils/normalizeBackend";
 
 const enc = encodeURIComponent;
 
-// Keep only fields supported by the backend.
-function toApiPayload(form) {
-  const payload = buildCompetitionPayload(form);
+async function fetchAllPages(url, params = {}) {
+  const all = [];
+  let page = 1;
+  let totalPages;
 
-  const {
-    organizer,
-    prize,
-    topics,
-    deadline,
-    ...supportedFields
-  } = payload;
+  do {
+    const { data } = await api.get(url, {
+      params: { limit: 50, ...params, page },
+    });
+    const payload = data.data || {};
+    all.push(...(payload.competitions || []).map(normalizeCompetition));
+    totalPages = payload.pagination?.totalPages || 1;
+    page += 1;
+  } while (page <= totalPages);
 
-  return {
-    ...supportedFields,
-    registrationDeadline: deadline,
-  };
-}
-
-export async function getAdminSummary() {
-  throw new Error(
-    "Admin statistics are currently unavailable because the backend does not provide this feature.",
-  );
+  return all;
 }
 
 export async function getAllCompetitionsAdmin() {
-  const { data } = await api.get("/admin/competitions");
-  return data.data;
+  return fetchAllPages("/admin/competitions");
 }
 
 export async function getCompetitionByIdAdmin(id) {
   const competitions = await getAllCompetitionsAdmin();
-  const list = Array.isArray(competitions)
-    ? competitions
-    : competitions.competitions || [];
-
-  const competition = list.find(
+  const competition = competitions.find(
     (item) => String(item.id) === String(id),
   );
 
@@ -51,8 +42,30 @@ export async function getCompetitionByIdAdmin(id) {
 }
 
 export async function getPendingSubmissions() {
-  const { data } = await api.get("/admin/competitions/pending");
-  return data.data;
+  const items = await fetchAllPages("/admin/competitions/pending");
+  // Oldest first for the review queue
+  return [...items].reverse();
+}
+
+export async function getAdminSummary() {
+  const competitions = await getAllCompetitionsAdmin();
+  const pendingList = competitions.filter((c) => c.status === "pending");
+  const approved = competitions.filter((c) => c.status === "approved").length;
+  const rejected = competitions.filter((c) => c.status === "rejected").length;
+
+  return {
+    totalCompetitions: competitions.length,
+    pending: pendingList.length,
+    approved,
+    rejected,
+    pendingQueue: [...pendingList].reverse().slice(0, 5),
+    totalUsers: null,
+    students: null,
+    organizers: null,
+    admins: null,
+    recentActivity: [],
+    statsPartial: true,
+  };
 }
 
 export async function approveSubmission(id) {
@@ -74,9 +87,9 @@ export async function rejectSubmission(id, reason = "") {
 export async function updateCompetitionAsAdmin(id, form) {
   const { data } = await api.put(
     `/competitions/${enc(id)}`,
-    toApiPayload(form),
+    toCompetitionApiPayload(form),
   );
-  return data.data;
+  return normalizeCompetition(data.data?.competition || data.data);
 }
 
 export async function removeCompetitionAsAdmin(id) {

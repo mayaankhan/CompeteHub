@@ -49,6 +49,11 @@ export async function register(formData) {
   return { token: `mock-token-${newUser.id}`, user: toSafeUser(newUser) };
 }
 
+export async function getMe() {
+  const raw = localStorage.getItem("ch_user");
+  return raw ? JSON.parse(raw) : null;
+}
+
 // eslint-disable-next-line no-unused-vars
 export async function forgotPassword(email) {
   // Real version (Stage 7): await api.post("/auth/forgot-password", { email });

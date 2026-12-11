@@ -12,6 +12,10 @@ function getInitials(name = "") {
 }
 
 export default function Navbar({ user, notifications, onMenuClick, onLogout }) {
+  const displayName = user?.name || user?.fullName || "User";
+  const firstName = displayName.split(" ")[0];
+  const roleLabel = user?.role || "";
+
   return (
     <header className="ch-topbar">
       <div className="d-flex align-items-center gap-3">
@@ -24,7 +28,7 @@ export default function Navbar({ user, notifications, onMenuClick, onLogout }) {
           <FaBars />
         </button>
         <span className="text-secondary d-none d-sm-inline">
-          Welcome, {user.name.split(" ")[0]}
+          Welcome, {firstName}
         </span>
         {USE_MOCK && <span className="ch-chip">Mock data</span>}
       </div>
@@ -39,18 +43,18 @@ export default function Navbar({ user, notifications, onMenuClick, onLogout }) {
             data-bs-toggle="dropdown"
             aria-expanded="false"
           >
-            <span className="ch-avatar">{getInitials(user.name)}</span>
+            <span className="ch-avatar">{getInitials(displayName)}</span>
             <span className="d-none d-md-block text-start">
-              <span className="ch-profile-name">{user.name}</span>
+              <span className="ch-profile-name">{displayName}</span>
               <small className="text-secondary text-capitalize">
-                {user.role}
+                {roleLabel}
               </small>
             </span>
           </button>
           <ul className="dropdown-menu dropdown-menu-end">
             <li>
               <span className="dropdown-item-text text-secondary small text-capitalize">
-                Signed in as {user.role}
+                Signed in as {roleLabel}
               </span>
             </li>
             <li>

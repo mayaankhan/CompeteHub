@@ -53,8 +53,13 @@ export default function ManageCompetitions() {
       (c) =>
         (!status || c.status === status) &&
         (!term ||
-          c.title.toLowerCase().includes(term) ||
-          c.organizer.toLowerCase().includes(term)),
+          (c.title || "").toLowerCase().includes(term) ||
+          (typeof c.organizer === "string"
+            ? c.organizer
+            : c.organizer?.fullName || ""
+          )
+            .toLowerCase()
+            .includes(term)),
     );
   }, [all, search, status]);
 

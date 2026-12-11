@@ -15,6 +15,7 @@ import useAuth from "../../hooks/useAuth";
 import useAsyncData from "../../hooks/useAsyncData";
 import { getOrganizerSummary } from "../../services/organizerService";
 import { formatDate } from "../../utils/dateUtils";
+import { USE_MOCK } from "../../config/env";
 
 export default function OrganizerDashboard() {
   const { user } = useAuth();
@@ -22,6 +23,8 @@ export default function OrganizerDashboard() {
 
   if (error) return <ErrorAlert message={error} onRetry={reload} />;
   if (!data) return <LoadingSpinner label="Loading your dashboard..." />;
+
+  const firstName = (user?.name || user?.fullName || "Organizer").split(" ")[0];
 
   return (
     <>
@@ -31,7 +34,7 @@ export default function OrganizerDashboard() {
             ? `${data.pending} submission${data.pending === 1 ? "" : "s"} waiting for review`
             : undefined
         }
-        title={`Welcome, ${user.name.split(" ")[0]}`}
+        title={`Welcome, ${firstName}`}
         subtitle="Manage the competitions you've submitted to CompeteHub."
       >
         <Link to="/organizer/submit" className="btn btn-primary">
@@ -93,10 +96,14 @@ export default function OrganizerDashboard() {
                   </small>
                 </span>
                 <Link
-                  to={`/organizer/submissions/${c.id}/edit`}
+                  to={
+                    USE_MOCK
+                      ? `/organizer/submissions/${c.id}/edit`
+                      : "/organizer/submissions"
+                  }
                   className="btn btn-sm btn-outline-primary"
                 >
-                  Edit and resubmit
+                  {USE_MOCK ? "Edit and resubmit" : "View submission"}
                 </Link>
               </li>
             ))}

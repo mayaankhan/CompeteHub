@@ -17,8 +17,8 @@ export default function Recommended() {
   );
   const { savedIds, toggleSave } = useSavedIds();
 
-  const interests = user.interests || [];
-  const skills = user.skills || [];
+  const interests = user?.interests || [];
+  const skills = user?.skills || [];
 
   return (
     <>

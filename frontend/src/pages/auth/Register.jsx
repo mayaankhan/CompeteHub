@@ -6,7 +6,7 @@ import {
   validateEmail,
   validatePassword,
   validateConfirm,
-  validateRequired,
+  validateMinLength,
 } from "../../utils/validators";
 import { INTERESTS, SKILLS, ROLE_HOME } from "../../config/constants";
 
@@ -44,11 +44,14 @@ export default function Register() {
 
   const validate = () => {
     const result = {
-      name: validateRequired(form.name, "Full name"),
+      name: validateMinLength(form.name, 2, "Full name"),
       email: validateEmail(form.email),
       password: validatePassword(form.password),
       confirmPassword: validateConfirm(form.password, form.confirmPassword),
     };
+    if (form.name.trim().length > 100) {
+      result.name = "Full name must be under 100 characters.";
+    }
     if (form.role === "student") {
       if (form.interests.length === 0)
         result.interests = "Pick at least one interest.";

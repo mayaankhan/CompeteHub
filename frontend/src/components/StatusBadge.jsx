@@ -5,6 +5,7 @@ const LABELS = {
   rejected: "Rejected",
   registered: "Registered",
   completed: "Completed",
+  cancelled: "Cancelled",
 };
 
 export default function StatusBadge({ status }) {

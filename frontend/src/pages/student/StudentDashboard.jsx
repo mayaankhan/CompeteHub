@@ -57,6 +57,7 @@ export default function StudentDashboard() {
 
   const s = summary.data;
   const preview = (recommended.data || []).slice(0, 3);
+  const firstName = (user?.name || user?.fullName || "Student").split(" ")[0];
 
   const handleToggle = async (id) => {
     await toggleSave(id);
@@ -104,10 +105,10 @@ export default function StudentDashboard() {
       <DashboardBanner
         pill={
           s.upcomingDeadlines.length > 0
-            ? `${s.upcomingDeadlines.length} saved competition${s.upcomingDeadlines.length === 1 ? "" : "s"} closing soon`
+            ? `${s.upcomingDeadlines.length} competition${s.upcomingDeadlines.length === 1 ? "" : "s"} closing soon`
             : undefined
         }
-        title={`Welcome back, ${user.name.split(" ")[0]}`}
+        title={`Welcome back, ${firstName}`}
         subtitle="Here's what's happening with your competitions."
       >
         <Link to="/student/browse" className="btn btn-primary">

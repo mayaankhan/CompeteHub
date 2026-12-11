@@ -17,6 +17,7 @@ import {
   registerForCompetition,
 } from "../../services/registrationService";
 import { formatDate, getDeadlineInfo } from "../../utils/dateUtils";
+import { extractOrganizerName } from "../../utils/normalizeBackend";
 
 export default function CompetitionDetails() {
   const { id } = useParams();
@@ -28,6 +29,7 @@ export default function CompetitionDetails() {
   const { savedIds, toggleSave } = useSavedIds();
   const [registration, setRegistration] = useState(null);
   const [registering, setRegistering] = useState(false);
+  const [actionError, setActionError] = useState("");
 
   useEffect(() => {
     getRegistrationStatus(id)
@@ -37,8 +39,12 @@ export default function CompetitionDetails() {
 
   const handleRegister = async () => {
     setRegistering(true);
+    setActionError("");
     try {
-      setRegistration(await registerForCompetition(id));
+      const status = await registerForCompetition(id);
+      setRegistration(typeof status === "string" ? status : status?.status || "registered");
+    } catch (err) {
+      setActionError(err.message);
     } finally {
       setRegistering(false);
     }
@@ -62,12 +68,15 @@ export default function CompetitionDetails() {
   }
 
   const c = competition;
-  const info = getDeadlineInfo(c.deadline);
-  const isSaved = savedIds.includes(c.id);
-  const dates =
-    c.startDate === c.endDate
-      ? formatDate(c.startDate)
-      : `${formatDate(c.startDate)} - ${formatDate(c.endDate)}`;
+  const compId = c.id || c.competitionId;
+  const organizerName = extractOrganizerName(c.organizer);
+  const requiredSkills = Array.isArray(c.requiredSkills) ? c.requiredSkills : [];
+  const info = getDeadlineInfo(c.deadline || c.registrationDeadline);
+  const isSaved = savedIds.includes(compId);
+  const start = formatDate(c.startDate);
+  const end = formatDate(c.endDate);
+  const dates = start === end ? start : `${start} - ${end}`;
+  const canRegister = !registration || registration === "cancelled";
 
   return (
     <>
@@ -80,8 +89,10 @@ export default function CompetitionDetails() {
           {registration && <StatusBadge status={registration} />}
         </div>
         <h1>{c.title}</h1>
-        <p className="text-secondary mb-0">{c.organizer}</p>
+        <p className="text-secondary mb-0">{organizerName}</p>
       </div>
+
+      {actionError && <ErrorAlert message={actionError} />}
 
       <div className="row g-3">
         <div className="col-12 col-lg-8">
@@ -95,13 +106,13 @@ export default function CompetitionDetails() {
           </div>
           <div className="ch-card">
             <h2 className="ch-section-title">Required skills</h2>
-            {c.requiredSkills.length === 0 ? (
+            {requiredSkills.length === 0 ? (
               <p className="text-secondary mb-0">
                 No specific skills required.
               </p>
             ) : (
               <div className="d-flex flex-wrap gap-2">
-                {c.requiredSkills.map((skill) => (
+                {requiredSkills.map((skill) => (
                   <span key={skill} className="ch-tag">
                     {skill}
                   </span>
@@ -115,14 +126,16 @@ export default function CompetitionDetails() {
           <div className="ch-card mb-3">
             <h2 className="ch-section-title">Key details</h2>
             <ul className="ch-detail-list">
-              <li>
-                <span>Prize</span>
-                <span>{c.prize}</span>
-              </li>
+              {c.prize && (
+                <li>
+                  <span>Prize</span>
+                  <span>{c.prize}</span>
+                </li>
+              )}
               <li>
                 <span>Register by</span>
                 <span>
-                  {formatDate(c.deadline)}{" "}
+                  {formatDate(c.deadline || c.registrationDeadline)}{" "}
                   <span
                     className={`ch-deadline ${info.urgent ? "urgent" : ""} ${info.closed ? "closed" : ""}`}
                   >
@@ -140,37 +153,41 @@ export default function CompetitionDetails() {
               </li>
               <li>
                 <span>Location</span>
-                <span>{c.location}</span>
+                <span>{c.location || (c.mode === "Online" ? "Online" : "—")}</span>
               </li>
             </ul>
           </div>
 
           <div className="ch-card mb-3">
             <h2 className="ch-section-title">Organizer</h2>
-            <p className="mb-1">{c.organizer}</p>
-            <a href={`mailto:${c.organizerEmail}`} className="small">
-              {c.organizerEmail}
-            </a>
+            <p className="mb-1">{organizerName}</p>
+            {c.organizerEmail && (
+              <a href={`mailto:${c.organizerEmail}`} className="small">
+                {c.organizerEmail}
+              </a>
+            )}
           </div>
 
           <div className="d-grid gap-2">
-            <a
-              href={c.registrationUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`btn btn-primary ${info.closed ? "disabled" : ""}`}
-              aria-disabled={info.closed}
-            >
-              {info.closed
-                ? "Registration closed"
-                : "Register on organizer's site"}{" "}
-              {!info.closed && <FaExternalLinkAlt className="ms-1" />}
-            </a>
+            {c.registrationUrl && (
+              <a
+                href={c.registrationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`btn btn-primary ${info.closed ? "disabled" : ""}`}
+                aria-disabled={info.closed}
+              >
+                {info.closed
+                  ? "Registration closed"
+                  : "Register on organizer's site"}{" "}
+                {!info.closed && <FaExternalLinkAlt className="ms-1" />}
+              </a>
+            )}
 
             <button
               type="button"
               className={`btn ${isSaved ? "btn-outline-primary" : "btn-outline-secondary"}`}
-              onClick={() => toggleSave(c.id)}
+              onClick={() => toggleSave(compId)}
             >
               {isSaved ? (
                 <>
@@ -185,7 +202,7 @@ export default function CompetitionDetails() {
               )}
             </button>
 
-            {!registration && (
+            {canRegister && !info.closed && (
               <button
                 type="button"
                 className="btn btn-outline-secondary"

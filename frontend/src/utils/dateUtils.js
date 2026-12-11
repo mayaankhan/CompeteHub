@@ -1,14 +1,19 @@
 // Whole days from today until the given date (negative = already passed)
 export function getDaysLeft(dateString) {
+  if (!dateString) return null;
+  const target = new Date(dateString);
+  if (Number.isNaN(target.getTime())) return null;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const target = new Date(dateString);
   target.setHours(0, 0, 0, 0);
   return Math.round((target - today) / (1000 * 60 * 60 * 24));
 }
 
 export function formatDate(dateString) {
-  return new Date(dateString).toLocaleDateString("en-GB", {
+  if (!dateString) return "—";
+  const parsed = new Date(dateString);
+  if (Number.isNaN(parsed.getTime())) return "—";
+  return parsed.toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -23,8 +28,12 @@ export function addDays(n) {
   const day = String(d.getDate()).padStart(2, "0");
   return `${d.getFullYear()}-${month}-${day}`;
 }
+
 export function getDeadlineInfo(deadline) {
   const days = getDaysLeft(deadline);
+  if (days === null) {
+    return { days: null, text: "—", urgent: false, closed: false };
+  }
   let text = `${days} days left`;
   if (days < 0) text = "Closed";
   else if (days === 0) text = "Last day";
@@ -33,7 +42,10 @@ export function getDeadlineInfo(deadline) {
 }
 
 export function timeAgo(isoString) {
-  const minutes = Math.round((Date.now() - new Date(isoString)) / 60000);
+  if (!isoString) return "";
+  const time = new Date(isoString).getTime();
+  if (Number.isNaN(time)) return "";
+  const minutes = Math.round((Date.now() - time) / 60000);
   if (minutes < 1) return "Just now";
   if (minutes < 60) return `${minutes} min ago`;
   const hours = Math.round(minutes / 60);

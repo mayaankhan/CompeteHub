@@ -9,4 +9,5 @@ export const {
   addAchievement,
   updateAchievement,
   deleteAchievement,
+  getCertificateBlob,
 } = impl;

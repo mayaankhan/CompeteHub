@@ -1,11 +1,15 @@
 import StatusBadge from "./StatusBadge";
 import { formatDate } from "../utils/dateUtils";
+import { extractOrganizerName } from "../utils/normalizeBackend";
 
 export default function CompetitionSummary({ competition: c }) {
-  const dates =
-    c.startDate === c.endDate
-      ? formatDate(c.startDate)
-      : `${formatDate(c.startDate)} - ${formatDate(c.endDate)}`;
+  const start = formatDate(c.startDate);
+  const end = formatDate(c.endDate);
+  const dates = start === end ? start : `${start} - ${end}`;
+  const organizerName = extractOrganizerName(c.organizer);
+  const topics = Array.isArray(c.topics) ? c.topics : [];
+  const requiredSkills = Array.isArray(c.requiredSkills) ? c.requiredSkills : [];
+  const status = (c.status || "").toLowerCase();
 
   return (
     <>
@@ -15,7 +19,7 @@ export default function CompetitionSummary({ competition: c }) {
         <span className="ch-chip">{c.mode}</span>
       </div>
 
-      {c.status === "rejected" && (
+      {status === "rejected" && (
         <div className="ch-rejection mb-3">
           <strong>Rejected:</strong>{" "}
           {c.rejectionReason || "No reason was provided."}
@@ -27,25 +31,29 @@ export default function CompetitionSummary({ competition: c }) {
       <ul className="ch-detail-list mb-3">
         <li>
           <span>Organizer</span>
-          <span>{c.organizer}</span>
+          <span>{organizerName}</span>
         </li>
-        <li>
-          <span>Contact</span>
-          <span>
-            <a href={`mailto:${c.organizerEmail}`}>{c.organizerEmail}</a>
-          </span>
-        </li>
+        {c.organizerEmail && (
+          <li>
+            <span>Contact</span>
+            <span>
+              <a href={`mailto:${c.organizerEmail}`}>{c.organizerEmail}</a>
+            </span>
+          </li>
+        )}
         <li>
           <span>Submitted</span>
-          <span>{formatDate(c.submittedAt)}</span>
+          <span>{formatDate(c.submittedAt || c.createdAt)}</span>
         </li>
-        <li>
-          <span>Prize</span>
-          <span>{c.prize}</span>
-        </li>
+        {c.prize && (
+          <li>
+            <span>Prize</span>
+            <span>{c.prize}</span>
+          </li>
+        )}
         <li>
           <span>Register by</span>
-          <span>{formatDate(c.deadline)}</span>
+          <span>{formatDate(c.deadline || c.registrationDeadline)}</span>
         </li>
         <li>
           <span>Dates</span>
@@ -53,7 +61,7 @@ export default function CompetitionSummary({ competition: c }) {
         </li>
         <li>
           <span>Location</span>
-          <span>{c.location}</span>
+          <span>{c.location || (c.mode === "Online" ? "Online" : "—")}</span>
         </li>
         <li>
           <span>Eligibility</span>
@@ -61,11 +69,11 @@ export default function CompetitionSummary({ competition: c }) {
         </li>
       </ul>
 
-      {c.topics.length > 0 && (
+      {topics.length > 0 && (
         <>
           <div className="small text-secondary mb-2">Related topics</div>
           <div className="d-flex flex-wrap gap-2 mb-3">
-            {c.topics.map((t) => (
+            {topics.map((t) => (
               <span key={t} className="ch-tag">
                 {t}
               </span>
@@ -74,11 +82,11 @@ export default function CompetitionSummary({ competition: c }) {
         </>
       )}
 
-      {c.requiredSkills.length > 0 && (
+      {requiredSkills.length > 0 && (
         <>
           <div className="small text-secondary mb-2">Required skills</div>
           <div className="d-flex flex-wrap gap-2 mb-3">
-            {c.requiredSkills.map((s) => (
+            {requiredSkills.map((s) => (
               <span key={s} className="ch-tag">
                 {s}
               </span>
@@ -87,15 +95,19 @@ export default function CompetitionSummary({ competition: c }) {
         </>
       )}
 
-      <div className="small text-secondary mb-1">Registration link</div>
-      <a
-        href={c.registrationUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="small text-break"
-      >
-        {c.registrationUrl}
-      </a>
+      {c.registrationUrl && (
+        <>
+          <div className="small text-secondary mb-1">Registration link</div>
+          <a
+            href={c.registrationUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="small text-break"
+          >
+            {c.registrationUrl}
+          </a>
+        </>
+      )}
     </>
   );
 }

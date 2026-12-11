@@ -77,11 +77,13 @@ export default function Login() {
           autoComplete="current-password"
         />
 
-        <div className="text-end mb-3">
-          <Link to="/forgot-password" className="small">
-            Forgot password?
-          </Link>
-        </div>
+        {USE_MOCK && (
+          <div className="text-end mb-3">
+            <Link to="/forgot-password" className="small">
+              Forgot password?
+            </Link>
+          </div>
+        )}
 
         <button
           type="submit"

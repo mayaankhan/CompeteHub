@@ -1,33 +1,26 @@
-
 import api from "./api";
+import {
+  normalizeAchievement,
+  toBackendIsoDate,
+} from "../utils/normalizeBackend";
 
 const enc = encodeURIComponent;
 
-// Preserve the certificate display format used by the existing UI.
-function normalize(achievement) {
-  return {
-    ...achievement,
-    certificate: achievement.certificate
-      ? {
-          ...achievement.certificate,
-          dataUrl: achievement.certificate.url,
-        }
-      : null,
-  };
-}
-
 function buildPayload(form) {
-  return {
-    competitionName: form.competitionName.trim(),
-    date: form.date,
-    result: form.result.trim(),
-    description: form.description.trim(),
+  const payload = {
+    competitionName: (form.competitionName || "").trim(),
+    competitionDate: toBackendIsoDate(form.date || form.competitionDate, "00:00:00.000Z"),
+    result: (form.result || "").trim(),
   };
+  const description = (form.description || "").trim();
+  if (description) {
+    payload.description = description;
+  }
+  return payload;
 }
 
-// Convert the selected certificate into a File for multipart upload.
 async function uploadCertificate(id, certificate) {
-  if (!certificate?.dataUrl) return;
+  if (!certificate?.dataUrl) return null;
 
   const blob = await (await fetch(certificate.dataUrl)).blob();
   const file = new File(
@@ -39,49 +32,60 @@ async function uploadCertificate(id, certificate) {
   const formData = new FormData();
   formData.append("certificate", file);
 
-  await api.post(
-    `/achievements/${enc(id)}/certificate`,
-    formData,
-    {
-      headers: {
-        "Content-Type": undefined,
-      },
+  const { data } = await api.post(`/achievements/${enc(id)}/certificate`, formData, {
+    headers: {
+      "Content-Type": undefined,
     },
-  );
+  });
+
+  return data.data?.achievement || null;
 }
 
 export async function getAchievements() {
   const { data } = await api.get("/achievements");
-  return (data.data || []).map(normalize);
+  return (data.data?.achievements || []).map(normalizeAchievement);
 }
 
 export async function addAchievement(form) {
   const { data } = await api.post("/achievements", buildPayload(form));
-
-  const achievement = data.data;
+  let achievement = data.data?.achievement || data.data;
 
   if (form.certificate?.dataUrl) {
-    await uploadCertificate(achievement.id, form.certificate);
+    const updated = await uploadCertificate(achievement.achievementId || achievement.id, form.certificate);
+    if (updated) achievement = updated;
   }
 
-  return normalize(achievement);
+  return normalizeAchievement(achievement);
 }
 
 export async function updateAchievement(id, form) {
-  const { data } = await api.put(
-    `/achievements/${enc(id)}`,
-    buildPayload(form),
-  );
+  const { data } = await api.put(`/achievements/${enc(id)}`, buildPayload(form));
+  let achievement = data.data?.achievement || data.data;
 
-  const achievement = data.data;
-
-  if (form.certificate?.dataUrl) {
-    await uploadCertificate(id, form.certificate);
+  if (form.certificate?.dataUrl && !form.certificate?.isExisting) {
+    const updated = await uploadCertificate(id, form.certificate);
+    if (updated) achievement = updated;
   }
 
-  return normalize(achievement);
+  return normalizeAchievement(achievement);
 }
 
 export async function deleteAchievement(id) {
   await api.delete(`/achievements/${enc(id)}`);
+}
+
+export async function getCertificateBlob(id, download = false) {
+  const response = await api.get(`/achievements/${enc(id)}/certificate`, {
+    params: download ? { download: "true" } : undefined,
+    responseType: "blob",
+  });
+
+  const disposition = response.headers?.["content-disposition"] || "";
+  const match = /filename="?([^"]+)"?/i.exec(disposition);
+
+  return {
+    blob: response.data,
+    contentType: response.headers?.["content-type"] || response.data?.type || "application/pdf",
+    filename: match ? match[1] : `certificate-${id}`,
+  };
 }

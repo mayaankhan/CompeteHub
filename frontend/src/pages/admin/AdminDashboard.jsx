@@ -40,7 +40,11 @@ export default function AdminDashboard() {
       </DashboardBanner>
 
       <div className="ch-stat-grid mb-4">
-        <StatCard icon={FaUsers} label="Total users" value={data.totalUsers} />
+        <StatCard
+          icon={FaUsers}
+          label="Total users"
+          value={data.totalUsers ?? "N/A"}
+        />
         <StatCard
           icon={FaTrophy}
           label="Total competitions"
@@ -72,8 +76,9 @@ export default function AdminDashboard() {
             <h2 className="ch-section-title">Recent platform activity</h2>
             {data.recentActivity.length === 0 ? (
               <p className="text-secondary mb-0">
-                Activity will appear here as users sign up, organizers submit
-                competitions and you review them.
+                {data.usersUnavailable
+                  ? "Platform activity logs are not provided by the current backend API."
+                  : "Activity will appear here as users sign up, organizers submit competitions and you review them."}
               </p>
             ) : (
               <ul className="ch-activity">
@@ -120,20 +125,27 @@ export default function AdminDashboard() {
 
           <div className="ch-card">
             <h2 className="ch-section-title">Users by role</h2>
-            <ul className="ch-detail-list">
-              <li>
-                <span>Students</span>
-                <span>{data.students}</span>
-              </li>
-              <li>
-                <span>Organizers</span>
-                <span>{data.organizers}</span>
-              </li>
-              <li>
-                <span>Admins</span>
-                <span>{data.admins}</span>
-              </li>
-            </ul>
+            {data.usersUnavailable ? (
+              <p className="text-secondary mb-0">
+                User directory statistics require an admin users endpoint that is
+                not available in the current backend.
+              </p>
+            ) : (
+              <ul className="ch-detail-list">
+                <li>
+                  <span>Students</span>
+                  <span>{data.students}</span>
+                </li>
+                <li>
+                  <span>Organizers</span>
+                  <span>{data.organizers}</span>
+                </li>
+                <li>
+                  <span>Admins</span>
+                  <span>{data.admins}</span>
+                </li>
+              </ul>
+            )}
           </div>
         </div>
       </div>

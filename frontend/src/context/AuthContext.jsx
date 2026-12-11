@@ -1,27 +1,35 @@
 import { useState, useCallback, useEffect } from "react";
 import { AuthContext } from "./authContextValue";
 import * as authService from "../services/authService";
+import { normalizeUser } from "../utils/normalizeBackend";
 
 const USER_KEY = "ch_user";
 const TOKEN_KEY = "ch_token";
 
-function loadSavedUser() {
+function loadSavedSession() {
   try {
+    const token = localStorage.getItem(TOKEN_KEY);
     const saved = localStorage.getItem(USER_KEY);
-    return saved ? JSON.parse(saved) : null;
+    if (!token || !saved) {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      return null;
+    }
+    return normalizeUser(JSON.parse(saved));
   } catch {
     return null;
   }
 }
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(loadSavedUser);
+  const [user, setUser] = useState(loadSavedSession);
 
-  const saveSession = (token, userData) => {
+  const saveSession = useCallback((token, userData) => {
+    const normalized = normalizeUser(userData);
     localStorage.setItem(TOKEN_KEY, token);
-    localStorage.setItem(USER_KEY, JSON.stringify(userData));
-    setUser(userData);
-  };
+    localStorage.setItem(USER_KEY, JSON.stringify(normalized));
+    setUser(normalized);
+  }, []);
 
   const clearSession = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
@@ -29,17 +37,49 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
-  const login = useCallback(async (email, password) => {
-    const { token, user: userData } = await authService.login(email, password);
-    saveSession(token, userData);
-    return userData;
-  }, []);
+  // Re-verify persisted session against GET /api/auth/me on mount so
+  // refreshes keep valid logins up to date and purge invalid tokens.
+  useEffect(() => {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) return;
 
-  const register = useCallback(async (formData) => {
-    const { token, user: userData } = await authService.register(formData);
-    saveSession(token, userData);
-    return userData;
-  }, []);
+    let cancelled = false;
+    authService
+      .getMe()
+      .then((freshUser) => {
+        if (cancelled || !freshUser) return;
+        const normalized = normalizeUser(freshUser);
+        localStorage.setItem(USER_KEY, JSON.stringify(normalized));
+        setUser(normalized);
+      })
+      .catch((err) => {
+        if (!cancelled && err?.status === 401) {
+          clearSession();
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [clearSession]);
+
+  const login = useCallback(
+    async (email, password) => {
+      const { token, user: userData } = await authService.login(email, password);
+      saveSession(token, userData);
+      return normalizeUser(userData);
+    },
+    [saveSession],
+  );
+
+  const register = useCallback(
+    async (formData) => {
+      const { token, user: userData } = await authService.register(formData);
+      saveSession(token, userData);
+      return normalizeUser(userData);
+    },
+    [saveSession],
+  );
 
   // If the backend says our token is no longer valid, log out.
   // ProtectedRoute then sends the user to /login automatically.

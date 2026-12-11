@@ -12,7 +12,9 @@ export const CATEGORIES = [
   "Other",
 ];
 
-export const MODES = ["Online", "On-site"];
+export const MODES = USE_MOCK
+  ? ["Online", "On-site"]
+  : ["Online", "Onsite", "Hybrid"];
 
 export const DEADLINE_OPTIONS = [
   { value: "", label: "Any deadline" },

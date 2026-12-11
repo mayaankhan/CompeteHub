@@ -8,8 +8,8 @@ export function validateEmail(email) {
 export function validatePassword(password) {
   if (!password) return "Password is required.";
   if (password.length < 8) return "Password must be at least 8 characters.";
-  if (!/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
-    return "Use at least one capital letter and one number.";
+  if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+    return "Use at least one letter and one number.";
   }
   return "";
 }

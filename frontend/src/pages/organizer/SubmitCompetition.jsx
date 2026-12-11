@@ -11,6 +11,7 @@ import {
   updateSubmission,
   getSubmissionById,
 } from "../../services/organizerService";
+import { USE_MOCK } from "../../config/env";
 
 export default function SubmitCompetition() {
   const { id } = useParams();
@@ -49,6 +50,14 @@ export default function SubmitCompetition() {
       <>
         {backLink}
         <ErrorAlert message="Approved competitions can't be edited here. Please contact an admin to request changes." />
+      </>
+    );
+  }
+  if (isEdit && !USE_MOCK && existing?.status === "rejected") {
+    return (
+      <>
+        {backLink}
+        <ErrorAlert message="Rejected competitions cannot be edited. Please submit a new competition instead." />
       </>
     );
   }

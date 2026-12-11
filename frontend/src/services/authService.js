@@ -4,4 +4,4 @@ import * as real from "./authService.real";
 
 const impl = USE_MOCK ? mock : real;
 
-export const { login, register, forgotPassword, resetPassword } = impl;
+export const { login, register, getMe, forgotPassword, resetPassword } = impl;

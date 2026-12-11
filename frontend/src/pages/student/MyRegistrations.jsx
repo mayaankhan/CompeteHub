@@ -14,6 +14,8 @@ import {
   unregister,
 } from "../../services/registrationService";
 import { addDays, formatDate, getDeadlineInfo } from "../../utils/dateUtils";
+import { extractOrganizerName } from "../../utils/normalizeBackend";
+import { USE_MOCK } from "../../config/env";
 
 export default function MyRegistrations() {
   const navigate = useNavigate();
@@ -26,8 +28,9 @@ export default function MyRegistrations() {
   const [actionError, setActionError] = useState("");
 
   const all = data || [];
-  const visible = all.filter((r) => r.status === tab);
-  const count = (status) => all.filter((r) => r.status === status).length;
+  const visible = all.filter((r) => (r.status || "").toLowerCase() === tab);
+  const count = (status) =>
+    all.filter((r) => (r.status || "").toLowerCase() === status).length;
 
   const handleComplete = async (id) => {
     setActionError("");
@@ -50,11 +53,22 @@ export default function MyRegistrations() {
   };
 
   const handleUnregister = async (id) => {
-    if (!window.confirm("Remove this registration from your list?")) return;
+    const promptText = USE_MOCK
+      ? "Remove this registration from your list?"
+      : "Cancel this registration?";
+    if (!window.confirm(promptText)) return;
     setActionError("");
     try {
       await unregister(id);
-      setData(all.filter((r) => r.competitionId !== id));
+      if (USE_MOCK) {
+        setData(all.filter((r) => r.competitionId !== id));
+      } else {
+        setData(
+          all.map((r) =>
+            r.competitionId === id ? { ...r, status: "cancelled" } : r,
+          ),
+        );
+      }
     } catch (err) {
       setActionError(err.message);
     }
@@ -63,7 +77,10 @@ export default function MyRegistrations() {
   const addToPortfolio = (competition) => {
     navigate("/student/achievements", {
       state: {
-        prefill: { competitionName: competition.title, date: addDays(0) },
+        prefill: {
+          competitionName: competition?.title || "",
+          date: addDays(0),
+        },
       },
     });
   };
@@ -79,15 +96,15 @@ export default function MyRegistrations() {
         <div className="ch-card ch-reminder mb-4">
           <h2 className="ch-section-title">Deadline reminders</h2>
           <p className="small text-secondary">
-            You saved these but haven't registered, and they close within a
-            week:
+            Saved or registered competitions closing within a week:
           </p>
           <ul className="ch-activity">
             {reminders.data.map((c) => {
-              const info = getDeadlineInfo(c.deadline);
+              const compId = c.id || c.competitionId;
+              const info = getDeadlineInfo(c.deadline || c.registrationDeadline);
               return (
-                <li key={c.id}>
-                  <Link to={`/student/competitions/${c.id}`}>{c.title}</Link>
+                <li key={compId}>
+                  <Link to={`/student/competitions/${compId}`}>{c.title}</Link>
                   <span className="ch-deadline urgent">{info.text}</span>
                 </li>
               );
@@ -111,6 +128,15 @@ export default function MyRegistrations() {
         >
           Completed ({count("completed")})
         </button>
+        {!USE_MOCK && (
+          <button
+            type="button"
+            className={`ch-tab ${tab === "cancelled" ? "active" : ""}`}
+            onClick={() => setTab("cancelled")}
+          >
+            Cancelled ({count("cancelled")})
+          </button>
+        )}
       </div>
 
       {error && <ErrorAlert message={error} onRetry={reload} />}
@@ -124,12 +150,16 @@ export default function MyRegistrations() {
             title={
               tab === "registered"
                 ? "No active registrations"
-                : "No completed competitions yet"
+                : tab === "completed"
+                  ? "No completed competitions yet"
+                  : "No cancelled registrations"
             }
             message={
               tab === "registered"
                 ? "When you register for a competition, mark it on its details page and it will appear here."
-                : "Mark a registered competition as completed once it's over."
+                : tab === "completed"
+                  ? "Mark a registered competition as completed once it's over."
+                  : "Cancelled registrations will appear here."
             }
             action={
               tab === "registered" && (
@@ -142,28 +172,41 @@ export default function MyRegistrations() {
         ) : (
           visible.map((r) => {
             const c = r.competition;
+            const status = (r.status || "").toLowerCase();
             return (
               <div key={r.competitionId} className="ch-list-item">
                 <div>
-                  <Link
-                    to={`/student/competitions/${c.id}`}
-                    className="ch-list-title"
-                  >
-                    {c.title}
-                  </Link>
-                  <div className="small text-secondary">
-                    {c.organizer} &middot; {c.mode}
-                  </div>
+                  {c ? (
+                    <Link
+                      to={`/student/competitions/${c.id || r.competitionId}`}
+                      className="ch-list-title"
+                    >
+                      {c.title}
+                    </Link>
+                  ) : (
+                    <span className="ch-list-title text-secondary">
+                      Competition no longer available
+                    </span>
+                  )}
+                  {c && (
+                    <div className="small text-secondary">
+                      {extractOrganizerName(c.organizer)} &middot; {c.mode}
+                    </div>
+                  )}
                   <div className="small text-secondary mt-1">
-                    {r.status === "completed"
+                    {status === "completed"
                       ? `Completed on ${formatDate(r.completedAt)}`
-                      : `Starts ${formatDate(c.startDate)}`}
+                      : status === "cancelled"
+                        ? `Cancelled on ${formatDate(r.cancelledAt || r.updatedAt)}`
+                        : c
+                          ? `Starts ${formatDate(c.startDate)}`
+                          : `Registered on ${formatDate(r.registeredAt)}`}
                   </div>
                 </div>
 
                 <div className="d-flex align-items-center gap-2 flex-wrap">
-                  <StatusBadge status={r.status} />
-                  {r.status === "registered" ? (
+                  <StatusBadge status={status} />
+                  {status === "registered" ? (
                     <>
                       <button
                         type="button"
@@ -177,10 +220,10 @@ export default function MyRegistrations() {
                         className="btn btn-sm btn-outline-secondary"
                         onClick={() => handleUnregister(r.competitionId)}
                       >
-                        Remove
+                        {USE_MOCK ? "Remove" : "Cancel"}
                       </button>
                     </>
-                  ) : (
+                  ) : status === "completed" && c ? (
                     <button
                       type="button"
                       className="btn btn-sm btn-outline-primary"
@@ -188,7 +231,7 @@ export default function MyRegistrations() {
                     >
                       Add to portfolio
                     </button>
-                  )}
+                  ) : null}
                 </div>
               </div>
             );

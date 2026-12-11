@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { FaTrophy, FaMapMarkerAlt, FaLaptop } from "react-icons/fa";
-import { getDaysLeft } from "../utils/dateUtils";
+import { getDeadlineInfo } from "../utils/dateUtils";
+import { extractOrganizerName } from "../utils/normalizeBackend";
 
 export default function CompetitionCard({
   competition,
@@ -10,23 +11,21 @@ export default function CompetitionCard({
 }) {
   const {
     id,
+    competitionId,
     title,
     organizer,
     category,
     mode,
     prize,
     deadline,
+    registrationDeadline,
     match,
     reason,
   } = competition;
-  const daysLeft = getDaysLeft(deadline);
 
-  let deadlineText = `${daysLeft} days left`;
-  if (daysLeft < 0) deadlineText = "Closed";
-  else if (daysLeft === 0) deadlineText = "Last day";
-  else if (daysLeft === 1) deadlineText = "1 day left";
-
-  const urgent = daysLeft >= 0 && daysLeft <= 7;
+  const compId = id || competitionId;
+  const organizerName = extractOrganizerName(organizer);
+  const info = getDeadlineInfo(deadline || registrationDeadline);
 
   return (
     <article className="ch-card ch-competition-card">
@@ -38,17 +37,21 @@ export default function CompetitionCard({
       </div>
 
       <h3 className="ch-competition-title">{title}</h3>
-      <p className="text-secondary mb-3">{organizer}</p>
+      <p className="text-secondary mb-3">{organizerName}</p>
 
       <div className="d-flex justify-content-between align-items-center mb-3">
-        <span className="ch-prize">
-          <FaTrophy className="me-2" />
-          {prize}
-        </span>
+        {prize ? (
+          <span className="ch-prize">
+            <FaTrophy className="me-2" />
+            {prize}
+          </span>
+        ) : (
+          <span className="small text-secondary">{competition.location || mode}</span>
+        )}
         <span
-          className={`ch-deadline ${urgent ? "urgent" : ""} ${daysLeft < 0 ? "closed" : ""}`}
+          className={`ch-deadline ${info.urgent ? "urgent" : ""} ${info.closed ? "closed" : ""}`}
         >
-          {deadlineText}
+          {info.text}
         </span>
       </div>
 
@@ -69,12 +72,12 @@ export default function CompetitionCard({
         <button
           type="button"
           className={`btn flex-fill ${isSaved ? "btn-outline-primary" : "btn-primary"}`}
-          onClick={() => onToggleSave && onToggleSave(id)}
+          onClick={() => onToggleSave && onToggleSave(compId)}
         >
           {isSaved ? removeLabel || "Saved" : "Save"}
         </button>
         <Link
-          to={`/student/competitions/${id}`}
+          to={`/student/competitions/${compId}`}
           className="btn btn-outline-secondary flex-fill"
         >
           Details

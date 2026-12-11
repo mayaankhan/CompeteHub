@@ -3,26 +3,36 @@ import { Link } from "react-router-dom";
 import FormField from "./FormField";
 import ChipPicker from "./ChipPicker";
 import { CATEGORIES, MODES, INTERESTS, SKILLS } from "../config/constants";
+import { USE_MOCK } from "../config/env";
 import {
   validateMinLength,
   validateRequired,
   validateUrl,
 } from "../utils/validators";
 import { addDays } from "../utils/dateUtils";
+import { toDateInputValue } from "../utils/normalizeBackend";
 
-export default function CompetitionForm({ initial, onSubmit, saving, submitLabel, cancelTo, allowPastDeadline = false }) {
+export default function CompetitionForm({
+  initial,
+  onSubmit,
+  saving,
+  submitLabel,
+  cancelTo,
+  allowPastDeadline = false,
+}) {
   const today = addDays(0);
+  const initialMode = initial?.mode || "Online";
 
   const [form, setForm] = useState({
     title: initial?.title || "",
-    organizer: initial?.organizer || "",
+    organizer: typeof initial?.organizer === "string" ? initial.organizer : "",
     category: initial?.category || "",
-    mode: initial?.mode || "Online",
-    location: initial?.mode === "On-site" ? initial.location : "",
+    mode: MODES.includes(initialMode) ? initialMode : MODES[0],
+    location: initialMode !== "Online" ? initial?.location || "" : "",
     prize: initial?.prize || "",
-    deadline: initial?.deadline || "",
-    startDate: initial?.startDate || "",
-    endDate: initial?.endDate || "",
+    deadline: toDateInputValue(initial?.deadline || initial?.registrationDeadline),
+    startDate: toDateInputValue(initial?.startDate),
+    endDate: toDateInputValue(initial?.endDate),
     topics: initial?.topics || [],
     requiredSkills: initial?.requiredSkills || [],
     eligibility: initial?.eligibility || "",
@@ -46,38 +56,56 @@ export default function CompetitionForm({ initial, onSubmit, saving, submitLabel
   };
 
   const validate = () => {
+    const needsLocation = form.mode !== "Online";
+    const descMin = USE_MOCK ? 30 : 10;
+    const descMax = USE_MOCK ? 1000 : 5000;
+    const titleMin = USE_MOCK ? 5 : 3;
+    const titleMax = USE_MOCK ? 100 : 150;
+    const eligMin = USE_MOCK ? 10 : 3;
+
     const result = {
-      title: validateMinLength(form.title, 5, "Competition name"),
-      organizer: validateRequired(form.organizer, "Organizer name"),
+      title: validateMinLength(form.title, titleMin, "Competition name"),
       category: form.category ? "" : "Choose a category.",
-      description: validateMinLength(form.description, 30, "Description"),
-      eligibility: validateMinLength(form.eligibility, 10, "Eligibility"),
-      prize: validateRequired(form.prize, "Prize"),
-      registrationUrl: validateUrl(form.registrationUrl),
-      location:
-        form.mode === "On-site"
-          ? validateRequired(form.location, "Location")
+      description: validateMinLength(form.description, descMin, "Description"),
+      eligibility: validateMinLength(form.eligibility, eligMin, "Eligibility"),
+      registrationUrl:
+        USE_MOCK || form.registrationUrl.trim()
+          ? validateUrl(form.registrationUrl)
           : "",
-      topics: form.topics.length ? "" : "Choose at least one related topic.",
+      location: needsLocation ? validateRequired(form.location, "Location") : "",
     };
 
-    if (form.title.length > 100)
-      result.title = "Keep the name under 100 characters.";
-    if (form.description.length > 1000)
-      result.description = "Keep the description under 1000 characters.";
+    if (USE_MOCK) {
+      result.organizer = validateRequired(form.organizer, "Organizer name");
+      result.prize = validateRequired(form.prize, "Prize");
+      result.topics = form.topics.length
+        ? ""
+        : "Choose at least one related topic.";
+    }
 
-    if (!form.deadline) result.deadline = "Registration deadline is required.";
-    else if (!allowPastDeadline && form.deadline < today) result.deadline = "The deadline can't be in the past.";
+    if (form.title.trim().length > titleMax) {
+      result.title = `Keep the name under ${titleMax} characters.`;
+    }
+    if (form.description.trim().length > descMax) {
+      result.description = `Keep the description under ${descMax} characters.`;
+    }
+
+    if (!form.deadline) {
+      result.deadline = "Registration deadline is required.";
+    } else if (!allowPastDeadline && form.deadline < today) {
+      result.deadline = "The deadline can't be in the past.";
+    }
 
     if (!form.startDate) result.startDate = "Start date is required.";
 
-    if (!form.endDate) result.endDate = "End date is required.";
-    else if (form.startDate && form.endDate < form.startDate) {
+    if (!form.endDate) {
+      result.endDate = "End date is required.";
+    } else if (form.startDate && form.endDate < form.startDate) {
       result.endDate = "The end date can't be before the start date.";
     }
 
-    if (!result.deadline && form.endDate && form.deadline > form.endDate) {
-      result.deadline = "The deadline can't be after the competition ends.";
+    if (!result.deadline && form.startDate && form.deadline > form.startDate) {
+      result.deadline = "The deadline can't be after the start date.";
     }
     return result;
   };
@@ -87,7 +115,6 @@ export default function CompetitionForm({ initial, onSubmit, saving, submitLabel
     const newErrors = validate();
     setErrors(newErrors);
     if (Object.values(newErrors).some(Boolean)) {
-      // Scroll to the first problem once the errors have rendered
       setTimeout(() => {
         document
           .querySelector(".is-invalid, .ch-field-error")
@@ -97,6 +124,8 @@ export default function CompetitionForm({ initial, onSubmit, saving, submitLabel
     }
     onSubmit(form);
   };
+
+  const maxDesc = USE_MOCK ? 1000 : 5000;
 
   return (
     <form onSubmit={handleSubmit} noValidate className="ch-form-wide">
@@ -109,16 +138,18 @@ export default function CompetitionForm({ initial, onSubmit, saving, submitLabel
           onChange={handleChange}
           error={errors.title}
         />
-        <FormField
-          label="Organizer (society, club or university)"
-          name="organizer"
-          value={form.organizer}
-          onChange={handleChange}
-          error={errors.organizer}
-          placeholder="e.g. Code Society, NED University"
-        />
+        {USE_MOCK && (
+          <FormField
+            label="Organizer (society, club or university)"
+            name="organizer"
+            value={form.organizer}
+            onChange={handleChange}
+            error={errors.organizer}
+            placeholder="e.g. Code Society, NED University"
+          />
+        )}
         <div className="row">
-          <div className="col-12 col-md-6">
+          <div className={USE_MOCK ? "col-12 col-md-6" : "col-12"}>
             <FormField
               label="Category"
               name="category"
@@ -135,16 +166,18 @@ export default function CompetitionForm({ initial, onSubmit, saving, submitLabel
               ))}
             </FormField>
           </div>
-          <div className="col-12 col-md-6">
-            <FormField
-              label="Prize"
-              name="prize"
-              value={form.prize}
-              onChange={handleChange}
-              error={errors.prize}
-              placeholder="e.g. PKR 50,000 or Certificate"
-            />
-          </div>
+          {USE_MOCK && (
+            <div className="col-12 col-md-6">
+              <FormField
+                label="Prize"
+                name="prize"
+                value={form.prize}
+                onChange={handleChange}
+                error={errors.prize}
+                placeholder="e.g. PKR 50,000 or Certificate"
+              />
+            </div>
+          )}
         </div>
         <FormField
           label="Description"
@@ -154,7 +187,9 @@ export default function CompetitionForm({ initial, onSubmit, saving, submitLabel
           onChange={handleChange}
           error={errors.description}
         />
-        <div className="ch-hint">{form.description.length}/1000 characters</div>
+        <div className="ch-hint">
+          {form.description.length}/{maxDesc} characters
+        </div>
       </div>
 
       <div className="ch-card mb-3">
@@ -208,7 +243,7 @@ export default function CompetitionForm({ initial, onSubmit, saving, submitLabel
               ))}
             </FormField>
           </div>
-          {form.mode === "On-site" && (
+          {form.mode !== "Online" && (
             <div className="col-12 col-md-8">
               <FormField
                 label="Location"
@@ -235,20 +270,22 @@ export default function CompetitionForm({ initial, onSubmit, saving, submitLabel
           placeholder="Who can participate? Team size? Any requirements?"
         />
 
-        <div className="mb-3">
-          <label className="form-label">Related topics</label>
-          <ChipPicker
-            options={INTERESTS}
-            selected={form.topics}
-            onToggle={(item) => toggleItem("topics", item)}
-          />
-          <div className="ch-hint">
-            Used to recommend this competition to matching students.
+        {USE_MOCK && (
+          <div className="mb-3">
+            <label className="form-label">Related topics</label>
+            <ChipPicker
+              options={INTERESTS}
+              selected={form.topics}
+              onToggle={(item) => toggleItem("topics", item)}
+            />
+            <div className="ch-hint">
+              Used to recommend this competition to matching students.
+            </div>
+            {errors.topics && (
+              <div className="ch-field-error">{errors.topics}</div>
+            )}
           </div>
-          {errors.topics && (
-            <div className="ch-field-error">{errors.topics}</div>
-          )}
-        </div>
+        )}
 
         <div className="mb-1">
           <label className="form-label">Required skills (optional)</label>
@@ -263,7 +300,7 @@ export default function CompetitionForm({ initial, onSubmit, saving, submitLabel
       <div className="ch-card mb-3">
         <h2 className="ch-section-title">Registration</h2>
         <FormField
-          label="Registration link"
+          label={USE_MOCK ? "Registration link" : "Registration link (optional)"}
           name="registrationUrl"
           type="url"
           value={form.registrationUrl}

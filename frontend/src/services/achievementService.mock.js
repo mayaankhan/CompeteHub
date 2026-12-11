@@ -68,3 +68,16 @@ export async function deleteAchievement(id) {
   await wait(250);
   saveList(readJSON(storageKey(), []).filter((a) => a.id !== id));
 }
+
+export async function getCertificateBlob(id) {
+  const item = readJSON(storageKey(), []).find((a) => a.id === id);
+  if (!item?.certificate?.dataUrl) {
+    throw new Error("Certificate not found.");
+  }
+  const blob = await (await fetch(item.certificate.dataUrl)).blob();
+  return {
+    blob,
+    contentType: item.certificate.type || blob.type,
+    filename: item.certificate.name || `certificate-${id}`,
+  };
+}

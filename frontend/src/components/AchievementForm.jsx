@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { FaFilePdf, FaUpload } from "react-icons/fa";
+import { FaFilePdf, FaUpload, FaCheckCircle } from "react-icons/fa";
 import FormField from "./FormField";
-import { validateRequired } from "../utils/validators";
+import { validateMinLength, validateRequired } from "../utils/validators";
 import { fileToDataUrl } from "../utils/fileUtils";
 import { addDays } from "../utils/dateUtils";
+import { toDateInputValue } from "../utils/normalizeBackend";
 import { CERT_TYPES, MAX_CERT_MB } from "../config/constants";
+import { USE_MOCK } from "../config/env";
 
 export default function AchievementForm({
   initial,
@@ -16,12 +18,16 @@ export default function AchievementForm({
 
   const [form, setForm] = useState({
     competitionName: initial?.competitionName || "",
-    date: initial?.date || "",
+    date: toDateInputValue(initial?.date || initial?.competitionDate),
     result: initial?.result || "",
     description: initial?.description || "",
     certificate: initial?.certificate || null,
   });
   const [errors, setErrors] = useState({});
+
+  const hasExistingRemoteCert = Boolean(
+    !USE_MOCK && initial?.hasCertificate && !form.certificate?.dataUrl,
+  );
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -57,18 +63,28 @@ export default function AchievementForm({
   };
 
   const validate = () => {
+    const maxDesc = USE_MOCK ? 500 : 2000;
     const result = {
-      competitionName: validateRequired(
+      competitionName: validateMinLength(
         form.competitionName,
+        2,
         "Competition name",
       ),
       date: validateRequired(form.date, "Date"),
       result: validateRequired(form.result, "Result or position"),
     };
-    if (!result.date && form.date > today)
+    if (form.competitionName.trim().length > 150) {
+      result.competitionName = "Keep the competition name under 150 characters.";
+    }
+    if (form.result.trim().length > 100) {
+      result.result = "Keep the result under 100 characters.";
+    }
+    if (!result.date && form.date > today) {
       result.date = "Date cannot be in the future.";
-    if (form.description.length > 500)
-      result.description = "Keep the description under 500 characters.";
+    }
+    if (form.description.length > maxDesc) {
+      result.description = `Keep the description under ${maxDesc} characters.`;
+    }
     return result;
   };
 
@@ -127,9 +143,15 @@ export default function AchievementForm({
         <label className="form-label">
           Certificate (PDF, PNG or JPG, max {MAX_CERT_MB} MB)
         </label>
+        {hasExistingRemoteCert && (
+          <div className="small text-success mb-2">
+            <FaCheckCircle className="me-1" />A certificate is already attached.
+            Choose a new file below to replace it.
+          </div>
+        )}
         {cert ? (
           <div className="ch-cert-preview">
-            {cert.type.startsWith("image/") ? (
+            {(cert.type || "").startsWith("image/") ? (
               <img
                 src={cert.dataUrl}
                 alt="Certificate preview"
@@ -145,13 +167,13 @@ export default function AchievementForm({
               className="btn btn-sm btn-outline-secondary mt-2"
               onClick={() => setForm({ ...form, certificate: null })}
             >
-              Remove certificate
+              Remove selected file
             </button>
           </div>
         ) : (
           <label className="ch-upload">
             <FaUpload className="me-2" />
-            Click to choose a file
+            {hasExistingRemoteCert ? "Replace certificate file" : "Click to choose a file"}
             <input
               type="file"
               accept=".pdf,.png,.jpg,.jpeg"
