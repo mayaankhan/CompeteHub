@@ -1,6 +1,7 @@
 const {
     createUser,
-    getUserById
+    getUserById,
+    getUserByEmail
 } = require('../operations/users');
 
 const {
@@ -115,7 +116,7 @@ const competitions = [
         competitionId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
         title: 'Cloud Innovation Hackathon',
         description: 'Build innovative cloud solutions to solve real-world problems.',
-        category: 'Hackathon',
+        category: 'Hackathons',
         requiredSkills: ['AWS', 'Node.js', 'React'],
         eligibility: 'Open to undergraduate students.',
         registrationDeadline: '2027-01-10T18:00:00.000Z',
@@ -242,7 +243,9 @@ async function seedDatabase() {
 
         const validatedUser = createUserSchema.parse(userData);
 
-        const existingUser = await getUserById(validatedUser.userId);
+        const existingUser =
+            (await getUserById(validatedUser.userId)) ||
+            (await getUserByEmail(validatedUser.email));
 
         if (existingUser) {
             console.log(`SKIPPED: User ${validatedUser.email} already exists.`);
