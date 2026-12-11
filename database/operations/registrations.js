@@ -54,17 +54,30 @@ async function getRegistration(studentId, competitionId) {
 
 // GET ALL REGISTRATIONS OF A STUDENT
 async function getRegistrationsByStudent(studentId) {
-    const result = await dynamoDB.send(
-        new QueryCommand({
+    const items = [];
+    let lastEvaluatedKey;
+
+    do {
+        const params = {
             TableName: TABLE_NAME,
             KeyConditionExpression: 'studentId = :studentId',
             ExpressionAttributeValues: {
                 ':studentId': studentId
             }
-        })
-    );
+        };
 
-    return result.Items || [];
+        if (lastEvaluatedKey) {
+            params.ExclusiveStartKey = lastEvaluatedKey;
+        }
+
+        const result = await dynamoDB.send(new QueryCommand(params));
+        if (result.Items?.length) {
+            items.push(...result.Items);
+        }
+        lastEvaluatedKey = result.LastEvaluatedKey;
+    } while (lastEvaluatedKey);
+
+    return items;
 }
 
 // GET ALL STUDENTS REGISTERED FOR A COMPETITION

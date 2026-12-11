@@ -31,17 +31,30 @@ async function saveCompetition(studentId, competitionId) {
 
 // GET ALL SAVED COMPETITIONS OF A STUDENT
 async function getSavedCompetitions(studentId) {
-    const result = await dynamoDB.send(
-        new QueryCommand({
+    const items = [];
+    let lastEvaluatedKey;
+
+    do {
+        const params = {
             TableName: TABLE_NAME,
             KeyConditionExpression: 'studentId = :studentId',
             ExpressionAttributeValues: {
                 ':studentId': studentId
             }
-        })
-    );
+        };
 
-    return result.Items || [];
+        if (lastEvaluatedKey) {
+            params.ExclusiveStartKey = lastEvaluatedKey;
+        }
+
+        const result = await dynamoDB.send(new QueryCommand(params));
+        if (result.Items?.length) {
+            items.push(...result.Items);
+        }
+        lastEvaluatedKey = result.LastEvaluatedKey;
+    } while (lastEvaluatedKey);
+
+    return items;
 }
 
 // CHECK WHETHER A COMPETITION IS SAVED
