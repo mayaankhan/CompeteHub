@@ -1,0 +1,103 @@
+/* CompeteHub dark theme tokens (based on the approved design) */
+:root {
+  --ch-bg: #070b16;
+  --ch-surface: #0d1424;
+  --ch-surface-2: #121c31;
+  --ch-border: #1c2a44;
+  --ch-text: #eaf1ff;
+  --ch-muted: #9bb0d0;
+
+  --ch-accent: #5b9bff;
+  --ch-accent-hover: #9ec5ff;
+  --ch-accent-contrast: #04122b;
+
+  --ch-success: #34d399;
+  --ch-warning: #fbbf24;
+  --ch-danger: #f87171;
+
+  --ch-font-heading: "Outfit", "Inter", sans-serif;
+  --ch-font-body: "Inter", system-ui, sans-serif;
+
+  --ch-radius: 14px;
+}
+
+/* Point Bootstrap's dark theme at our colors */
+[data-bs-theme="dark"] {
+  --bs-body-bg: var(--ch-bg);
+  --bs-body-color: var(--ch-text);
+  --bs-body-font-family: var(--ch-font-body);
+  --bs-border-color: var(--ch-border);
+  --bs-secondary-color: var(--ch-muted);
+  --bs-link-color: var(--ch-accent);
+  --bs-link-hover-color: var(--ch-accent-hover);
+}
+
+body {
+  background-color: var(--ch-bg);
+  background-image: radial-gradient(
+    700px 420px at 88% -6%,
+    rgba(91, 155, 255, 0.12),
+    transparent
+  );
+  background-attachment: fixed;
+  color: var(--ch-text);
+  font-family: var(--ch-font-body);
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--ch-font-heading);
+  letter-spacing: 0.02em;
+}
+
+/* Primary button = cyan, like the "Save" button in the design */
+.btn-primary {
+  --bs-btn-bg: var(--ch-accent);
+  --bs-btn-border-color: var(--ch-accent);
+  --bs-btn-color: var(--ch-accent-contrast);
+  --bs-btn-hover-bg: var(--ch-accent-hover);
+  --bs-btn-hover-border-color: var(--ch-accent-hover);
+  --bs-btn-hover-color: var(--ch-accent-contrast);
+  --bs-btn-active-bg: var(--ch-accent-hover);
+  --bs-btn-active-border-color: var(--ch-accent-hover);
+  --bs-btn-active-color: var(--ch-accent-contrast);
+  font-weight: 500;
+}
+
+/* Secondary button = dark outline, like "Details" */
+.btn-outline-secondary {
+  --bs-btn-color: var(--ch-text);
+  --bs-btn-border-color: var(--ch-border);
+  --bs-btn-hover-bg: var(--ch-surface-2);
+  --bs-btn-hover-border-color: var(--ch-border);
+  --bs-btn-hover-color: var(--ch-text);
+}
+
+/* Form fields on dark surfaces */
+.form-control,
+.form-select {
+  background-color: var(--ch-surface);
+  border-color: var(--ch-border);
+  color: var(--ch-text);
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--ch-surface);
+  border-color: var(--ch-accent);
+  color: var(--ch-text);
+  box-shadow: 0 0 0 0.2rem rgba(91, 155, 255, 0.2);
+}
+
+.form-control::placeholder {
+  color: var(--ch-muted);
+}
+.form-control.is-invalid,
+.form-select.is-invalid {
+  border-color: var(--ch-danger);
+}

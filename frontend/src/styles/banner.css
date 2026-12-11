@@ -1,0 +1,100 @@
+/* ---------- Dashboard banner and looping images ---------- */
+.ch-svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.ch-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 270px;
+  padding: 0 0.75rem 0 2rem;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+  border: 1px solid var(--ch-border);
+  border-radius: 22px;
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--ch-accent) 16%, var(--ch-surface)),
+    var(--ch-surface) 70%
+  );
+}
+.ch-banner-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  max-width: 420px;
+  padding: 1.25rem 0;
+}
+.ch-banner-pill {
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  background-color: color-mix(in srgb, var(--ch-accent) 16%, transparent);
+  color: var(--ch-accent-hover);
+}
+.ch-banner h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  line-height: 1.1;
+}
+.ch-banner p {
+  margin: 0;
+  color: var(--ch-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.ch-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* The drawings are warm-coloured; this filter turns them blue to match the theme */
+.ch-loop {
+  position: relative;
+  flex: none;
+  width: 290px;
+  height: 264px;
+  filter: hue-rotate(200deg) saturate(1.1) brightness(1.1);
+}
+.ch-loop.large {
+  width: min(480px, 100%);
+  height: auto;
+  aspect-ratio: 440 / 400;
+}
+.ch-loop-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: scale(0.97);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
+}
+.ch-loop-scene.active {
+  opacity: 1;
+  transform: none;
+}
+
+@media (max-width: 767.98px) {
+  .ch-banner {
+    flex-direction: column-reverse;
+    padding: 1rem;
+  }
+  .ch-loop {
+    width: 240px;
+    height: 218px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ch-loop-scene {
+    transition: none;
+  }
+}
